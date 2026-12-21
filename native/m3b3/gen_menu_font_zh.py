@@ -4,7 +4,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 root = Path(__file__).resolve().parent
-text = (root / "menu_zh.h").read_text(encoding="utf-8") + (root / "menu_draw.h").read_text(encoding="utf-8")
+text = (root / "menu_zh_strings.json").read_text(encoding="utf-8") + (root / "menu_zh.h").read_text(encoding="utf-8") + (root / "menu_draw.h").read_text(encoding="utf-8")
 chars = sorted({ch for ch in text if "\u4e00" <= ch <= "\u9fff" or "\u3000" <= ch <= "\u303f" or "\uff00" <= ch <= "\uffef"})
 px = 24
 font = ImageFont.truetype(sys.argv[1], px)

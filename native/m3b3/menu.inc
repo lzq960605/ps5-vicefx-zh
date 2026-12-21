@@ -935,7 +935,7 @@ static void mp_summary(char *s, size_t n, const mp_preset &p)
     size_t o = 0;
     auto add = [&](const char *a, const char *b) {
         if (o < n)
-            o += (size_t)snprintf(s + o, n - o, "%s%s%s", o ? " · " : "", a, b);
+            o += (size_t)snprintf(s + o, n - o, "%s%s%s", o ? " · " : "", md_zh(a), md_zh(b));
     };
     int v;
     if ((v = mp_val(p, IT_MODE)) >= 0)
@@ -979,8 +979,11 @@ static const char *mp_make_help(int shown, bool stock)
     const float hw = (float)(MD_W - 2 * MD_L);
     g_mp_help_i ^= 1;
     char *h = g_mp_help[g_mp_help_i];
-    snprintf(h, sizeof(g_mp_help[0]), "%s\n%s", md_fit(MF_HELP, l1, hw, c1, sizeof(c1)),
-             md_fit(MF_HELP, l2, hw, c2, sizeof(c2)));
+    char zh1[200], zh2[200];
+    const char *t1 = md_zh_dynamic(l1, zh1, sizeof(zh1));
+    const char *t2 = md_zh_dynamic(l2, zh2, sizeof(zh2));
+    snprintf(h, sizeof(g_mp_help[0]), "%s\n%s", md_fit(MF_HELP, t1, hw, c1, sizeof(c1)),
+             md_fit(MF_HELP, t2, hw, c2, sizeof(c2)));
     return h;
 }
 /* the Preset row's value and the pages, from the values as they are now (the pad thread on a change; the worker,

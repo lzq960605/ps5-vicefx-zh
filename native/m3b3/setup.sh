@@ -213,7 +213,7 @@ if [ "$G6_FSR3" = 1 ]; then
 fi
 cp "$M3/menu.inc" /tmp/menu.inc           # the in-game menu (included by the inline loop)
 cp "$M3/menu_draw.h" /tmp/menu_draw.h     # its look + compositing (no console code; menu_preview.py runs it on a PC)
-cp "$M3/menu_zh.h" "$M3/menu_font_zh.h" /tmp/
+cp "$M3/menu_zh.h" "$M3/menu_zh_data.h" "$M3/menu_font_zh.h" /tmp/
 cp "$M3/menu_font.h" /tmp/menu_font.h     # its text (gen_menu_font.py from DejaVu Sans)
 cp "$M3/menu_key.h" /tmp/menu_key.h       # the Menu button row: the shortcut's values and pad logic (menu_draw.h; host-tested)
 cp "$M3/menu_tr.h" /tmp/menu_tr.h         # the Trainer page's rows (menu_draw.h)
@@ -252,6 +252,7 @@ fi
 cp "$M3/menu_lk.inc" /tmp/menu_lk.inc     # its pad, values and worker half (menu.inc)
 cp "$M3/lookfx.inc" /tmp/lookfx.inc       # the look tick: thunk, lk_apply, the table (menu.inc)
 cp "$M3/tclight.inc" /tmp/tclight.inc     # the lighting switch, step 1 read only (menu.inc; lighting handoff 12-16 part B)
+cp "$M3/tc_pack.h" /tmp/tc_pack.h
 cp "$M3/tc_switch.h" /tmp/tc_switch.h     # ... its pure pieces and the store's layout (tests/tc_switch_test.cpp)
 # ... its table: PRIVATE game data, only with TC_TABLE=<.tctg>, written to /tmp only; never in a build for other people
 if [ -n "${TC_TABLE:-}" ] && [ "${TESTER:-0}" = 1 ]; then

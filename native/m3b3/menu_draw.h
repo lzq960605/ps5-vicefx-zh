@@ -1806,23 +1806,17 @@ static const mf_glyph *md_glyph(int font, uint32_t cp)
 {
     if (md_zh_codepoint(cp))
     {
-        for (const auto &range : g_mf_zh_ranges)
+        uint32_t lo = 0, hi = sizeof(g_mf_zh_glyphs) / sizeof(g_mf_zh_glyphs[0]);
+        while (lo < hi)
         {
-            if (range.font != font)
-                continue;
-            uint32_t lo = range.first, hi = range.first + range.count;
-            while (lo < hi)
-            {
-                const uint32_t mid = lo + (hi - lo) / 2;
-                const mf_glyph &glyph = g_mf_zh_glyphs[mid].glyph;
-                if (glyph.cp == cp)
-                    return &glyph;
-                if (glyph.cp < cp)
-                    lo = mid + 1;
-                else
-                    hi = mid;
-            }
-            break;
+            const uint32_t mid = lo + (hi - lo) / 2;
+            const mf_glyph &glyph = g_mf_zh_glyphs[mid];
+            if (glyph.cp == cp)
+                return &glyph;
+            if (glyph.cp < cp)
+                lo = mid + 1;
+            else
+                hi = mid;
         }
     }
     const mf_font &f = g_mf_fonts[font];
@@ -1840,7 +1834,7 @@ static float md_text_w(int font, const char *s, float sp)
     {
         const mf_glyph *g = md_glyph(font, md_utf8(s));
         if (g)
-            w += g->adv, n++;
+            w += g->adv * (md_zh_codepoint(g->cp) ? (float)g_mf_fonts[font].px / MF_ZH_BASE : 1.f), n++;
     }
     return w + (n > 1 ? sp * (float)(n - 1) : 0.f);
 }
@@ -1898,9 +1892,46 @@ static void md_glyph_blit(uint16_t *cv, const mf_glyph *g, int ox, int oy, md_rg
             if (x < 0 || x >= g_md_cw)
                 continue;
             const uint32_t n = (uint32_t)(j * g->w + i);
-            const uint32_t v = ((md_zh_codepoint(g->cp) ? g_mf_zh_bits : g_mf_bits)[g->off + (n >> 1)] >> ((n & 1u) * 4u)) & 15u;
+            const uint32_t v = (g_mf_bits[g->off + (n >> 1)] >> ((n & 1u) * 4u)) & 15u;
             if (v)
                 md_over(md_px(cv, x, y), kk, (float)v * (g_md_text_a / 15.f));
+        }
+    }
+}
+/* The Chinese atlas is shared by all seven menu sizes. Bilinear coverage
+ * keeps the scaled monochrome glyphs smooth without seven copies in .rodata. */
+static float md_zh_sample(const mf_glyph *g, int x, int y)
+{
+    if (x < 0 || y < 0 || x >= g->w || y >= g->h)
+        return 0.f;
+    const uint32_t n = (uint32_t)(y * g->w + x);
+    return (float)((g_mf_zh_bits[g->off + (n >> 3)] >> (n & 7u)) & 1u);
+}
+static void md_zh_blit(uint16_t *cv, const mf_glyph *g, int ox, int oy, md_rgb color, float scale)
+{
+    const int w = (int)(g->w * scale + 0.5f), h = (int)(g->h * scale + 0.5f);
+    const int dx = (int)(g->xoff * scale + 0.5f), dy = (int)(g->yoff * scale + 0.5f);
+    for (int j = 0; j < h; ++j)
+    {
+        const int y = oy + dy + j;
+        if (y < 0 || y >= g_md_ch)
+            continue;
+        const float sy = ((float)j + 0.5f) / scale - 0.5f;
+        const int y0 = sy < 0.f ? -1 : (int)sy;
+        const float fy = sy - (float)y0;
+        for (int i = 0; i < w; ++i)
+        {
+            const int x = ox + dx + i;
+            if (x < 0 || x >= g_md_cw)
+                continue;
+            const float sx = ((float)i + 0.5f) / scale - 0.5f;
+            const int x0 = sx < 0.f ? -1 : (int)sx;
+            const float fx = sx - (float)x0;
+            const float a = md_zh_sample(g, x0, y0) * (1.f - fx) + md_zh_sample(g, x0 + 1, y0) * fx;
+            const float b = md_zh_sample(g, x0, y0 + 1) * (1.f - fx) + md_zh_sample(g, x0 + 1, y0 + 1) * fx;
+            const float coverage = a * (1.f - fy) + b * fy;
+            if (coverage > 0.f)
+                md_over(md_px(cv, x, y), color, coverage * g_md_text_a);
         }
     }
 }
@@ -1913,9 +1944,16 @@ static float md_text(uint16_t *cv, int font, float x, float y, const char *s, md
         const mf_glyph *g = md_glyph(font, md_utf8(s));
         if (!g)
             continue;
+        const bool chinese = md_zh_codepoint(g->cp);
+        const float scale = chinese ? (float)g_mf_fonts[font].px / MF_ZH_BASE : 1.f;
         if (g->w)
-            md_glyph_blit(cv, g, (int)(pen + 0.5f), (int)(y + 0.5f), k, style);
-        pen += g->adv + sp;
+        {
+            if (chinese)
+                md_zh_blit(cv, g, (int)(pen + 0.5f), (int)(y + 0.5f), k, scale);
+            else
+                md_glyph_blit(cv, g, (int)(pen + 0.5f), (int)(y + 0.5f), k, style);
+        }
+        pen += g->adv * scale + sp;
     }
     return pen;
 }
@@ -3476,11 +3514,14 @@ static void md_render_stats(uint16_t *cv, const md_stats_view &v)
     const auto bx = [&](const char *s) { return v.right ? (float)MS_W - x0 - 2.f - md_text_w(MF_STAT, s, 1.f) : x0; };
     if (v.note1 && v.note1[0]) /* the status banner: pink like the menu's title line, its second line in the label grey */
     {
-        md_stext(cv, bx(v.note1), y, v.note1, md_rgb{255, 120, 230});
+        char note[256];
+        const char *title = md_zh_dynamic(v.note1, note, sizeof(note));
+        md_stext(cv, bx(title), y, title, md_rgb{255, 120, 230});
         y += line;
         if (v.note2 && v.note2[0])
         {
-            md_stext(cv, bx(v.note2), y, v.note2, LABEL);
+            const char *subtitle = md_zh_dynamic(v.note2, note, sizeof(note));
+            md_stext(cv, bx(subtitle), y, subtitle, LABEL);
             y += line;
         }
         y += 6.f;
@@ -3490,10 +3531,10 @@ static void md_render_stats(uint16_t *cv, const md_stats_view &v)
     /* 40 REAL   120 TOTAL */
     md_num(s, sizeof(s), v.real_fps, "");
     float x = md_stext(cv, x0, y, s, VAL) + gap;
-    x = md_stext(cv, x, y, "REAL", LABEL) + 3.f * gap;
+    x = md_stext(cv, x, y, "真实帧", LABEL) + 3.f * gap;
     md_num(s, sizeof(s), v.total_fps, "");
     x = md_stext(cv, x, y, s, VAL) + gap;
-    md_stext(cv, x, y, "TOTAL", LABEL);
+    md_stext(cv, x, y, "总帧率", LABEL);
     /* the rows in three columns: label, temperature / duty, use / clock */
     const float c1 = x0 + 80.f, c2 = c1 + 96.f;
     /* CPU 63°C 47% */
@@ -3512,7 +3553,7 @@ static void md_render_stats(uint16_t *cv, const md_stats_view &v)
     md_stext(cv, c2, y, s, VAL);
     /* FAN 38% */
     y += line;
-    md_stext(cv, x0, y, "FAN", LABEL);
+    md_stext(cv, x0, y, "风扇", LABEL);
     md_num(s, sizeof(s), v.fan_pct, "%");
     md_stext(cv, c1, y, s, v.fan_pct < 0 ? LABEL : md_level_col(v.fan_pct, 70, 90));
     /* APU 212 W (sceKernelGetSocPowerConsumption: its 8 lanes in mW, summed as PrefBar does, which calls it the SoC /

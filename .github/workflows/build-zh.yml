@@ -28,6 +28,7 @@ jobs:
         run: |
           G6_FSR4_F4=1 F4_RELEASE_ELF="$PWD/upstream-v1.0.0.elf" F4_OUT=vicefx-zh-payload.elf \
             bash toolchain/fsr4/build-f1-wsl.sh
+          python3 -I native/tools/region_check.py native/one/vicefx-zh-payload.elf
       - name: Build resident auto-launcher
         run: |
           PS5_PAYLOAD_SDK="$PWD/toolchain/ps5-payload-sdk" \

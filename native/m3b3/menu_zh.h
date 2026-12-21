@@ -732,6 +732,20 @@ static const char *md_zh(const char *text) {
         {"NO READINGS", "暂无读数"},
         {"No own choices in /data/viceFx/ps5-fg-game-graphics.txt.", "没有自定义画质选项。"},
         {"Pick values on the pages above.", "请在上方各类页面选择设置。"},
+        {"FRAME GEN STARTING", "正在启动插帧"},
+        {"PLEASE WAIT", "请稍候"},
+        {"FRAME GEN ON", "插帧已开启"},
+        {"APPLYING CHANGES", "正在应用更改"},
+        {"A SHORT HITCH", "可能短暂卡顿"},
+        {"RESOLUTION APPLIED", "分辨率已应用"},
+        {"CHANGE NOT APPLIED", "更改未应用"},
+        {"RESTART THE GAME", "请重启游戏"},
+        {"REAL", "真实帧"},
+        {"TOTAL", "总帧率"},
+        {"FAN", "风扇"},
+        {"UNAVAILABLE", "不可用"},
+        {"QUALITY", "画质"},
+        {"PERFORMANCE", "性能"},
     };
     for (const auto &entry : translations)
         if (md_zh_equal(text, entry.en))
@@ -779,7 +793,8 @@ static const char *md_zh_dynamic(const char *text, char *out, size_t cap)
         {"Lens {}: {}", "镜头 {}：{}"},
         {"{} of {}: {}", "{} / {}：{}"},
         {"{} of {}", "{} / {}"},
-        {"{} ON", "{} 项开启"}
+        {"{} ON", "{} 项开启"},
+        {"{} REAL  {} TOTAL", "{} 真实帧  {} 总帧率"}
     };
     for (const auto &pattern : patterns)
     {

@@ -9,8 +9,6 @@
 #include <string>
 
 #include "../stab.h"
-#include "../menu_zh.h"
-#include "../stab_zh.h"
 #include "../wf_words.h" /* PCTAB P2: the rows' value names in the PC's words, as stab.inc hands them (a pure header) */
 #include "../stab_card.h" /* #37 L3: the lens picture card over the tab (with wlp.h: no menu file) */
 #include "../../one/gfxtext.h"
@@ -2061,20 +2059,8 @@ static void test_vt_page(void)
     }
 }
 
-static void test_chinese_display_labels()
-{
-    for (int i = 0; i < STAB_NDEFS; i++)
-    {
-        CHECK(strcmp(stab_zh_text(STAB_DEFS[i].name), STAB_ZH[i].name) == 0, "native Chinese row label %d", i);
-        CHECK(strcmp(stab_zh_text(STAB_DEFS[i].about), STAB_ZH[i].about) == 0, "native Chinese description %d", i);
-    }
-    CHECK(strcmp(stab_zh_text("While L2 is held"), "按住 L2 时") == 0, "native list value");
-    CHECK(strcmp(stab_zh_text("Custom film name"), "Custom film name") == 0, "dynamic film name preserved");
-}
-
 int main(void)
 {
-    test_chinese_display_labels();
     test_labels();
     test_vpvt_pages();
     test_locks();

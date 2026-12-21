@@ -3506,5 +3506,13 @@
   [
     "lines stay. Applies at the next launch.",
     "保留其他行，下次启动生效。"
+  ],
+  [
+    "Language",
+    "语言"
+  ],
+  [
+    "Choose the menu language. Applies at once.",
+    "选择菜单显示语言，即时生效。"
   ]
 ]

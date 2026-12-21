@@ -865,8 +865,10 @@ static const char md_zh_blob[] =
     "最大 GPU 余量：FSR3（更多可在游戏补丁中调整分辨率）：\0"
     "请先删除 /data/viceFx/ps5-fg-presets/ 中的一项。\0"
     "保留其他行，下次启动生效。\0"
+    "语言\0"
+    "选择菜单显示语言，即时生效。\0"
     ;
-static const struct { uint64_t hash; uint32_t offset; uint16_t length; } md_zh_index[] = {
+static const struct __attribute__((packed)) { uint64_t hash; uint16_t offset; uint16_t length; } md_zh_index[] = {
     {0x003e297175c83226ull, 9404u, 96u},
     {0x0078f2152844f291ull, 34061u, 92u},
     {0x01798557feb65ea0ull, 30184u, 6u},
@@ -1503,6 +1505,7 @@ static const struct { uint64_t hash; uint32_t offset; uint16_t length; } md_zh_i
     {0xbd5ceccb7fb37851ull, 3702u, 13u},
     {0xbdb1db35f64f56c9ull, 3110u, 8u},
     {0xbdb65660b8342985ull, 30749u, 22u},
+    {0xbdba1c4bed3ea9d6ull, 37272u, 42u},
     {0xbe14ce4e5e3113ffull, 36357u, 104u},
     {0xbe276577eadb3c3bull, 11652u, 12u},
     {0xbec1a22f43615024ull, 4263u, 12u},
@@ -1581,6 +1584,7 @@ static const struct { uint64_t hash; uint32_t offset; uint16_t length; } md_zh_i
     {0xd2625752f55806aeull, 658u, 16u},
     {0xd2a04f246386495bull, 514u, 8u},
     {0xd2e86319edd199ddull, 30247u, 6u},
+    {0xd2fd35287f0a935bull, 37265u, 8u},
     {0xd305b0ac86746de7ull, 30311u, 14u},
     {0xd3233a1e1a9855b5ull, 30601u, 23u},
     {0xd376b0af5a7a5bb4ull, 3014u, 17u},

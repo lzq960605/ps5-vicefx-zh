@@ -1608,7 +1608,8 @@ static bool all_glyphs(int font, const char *s)
             p++;
             continue;
         }
-        if (!md_glyph(font, md_utf8(p)))
+        const uint32_t cp = md_utf8(p);
+        if (md_zh_codepoint(cp) ? !md_zh_glyph(cp) : !md_glyph(font, cp))
             return false;
     }
     return true;
@@ -6339,10 +6340,40 @@ static int dump_main(const char *path)
     return 0;
 }
 
+static void test_language_option()
+{
+    CHECK(!md_zh_enabled(), "English is the default");
+    CHECK(strcmp(md_zh("Preset"), "Preset") == 0, "English text unchanged");
+    char out[128];
+    CHECK(strcmp(md_zh_dynamic("MY PRESET 3", out, sizeof(out)), "MY PRESET 3") == 0,
+          "English dynamic text unchanged");
+    md_state s = {};
+    s.npresets = 1;
+    s.preset_names[0] = "AUTO";
+    md_build_pages(s);
+    const int row = md_row_of(1, IT_LANGUAGE);
+    CHECK(row >= 0 && g_md_rows[1][row].nvals == 2, "Language choice in Tuning");
+    CHECK(all_glyphs(MF_PILL, "简体中文"), "Chinese choice has glyphs even in English");
+    md_zh_set(true);
+    CHECK(strcmp(md_zh("Preset"), "预设") == 0, "Chinese language selected");
+    CHECK(strcmp(md_zh_dynamic("MY PRESET 3", out, sizeof(out)), "我的预设 3") == 0,
+          "Chinese dynamic text");
+    CHECK(all_glyphs(MF_ROW, md_zh("Preset")), "Translated menu text has glyphs");
+    md_view v = {};
+    v.page = 1;
+    v.sel = row;
+    v.vals[row] = 1;
+    md_render(g_cv, v);
+    md_zh_set(false);
+    CHECK(strcmp(md_zh("Preset"), "Preset") == 0, "English restored");
+    build_main();
+}
+
 int main(int argc, char **argv)
 {
     if (argc == 3 && strcmp(argv[1], "--dump") == 0)
         return dump_main(argv[2]);
+    test_language_option();
     test_f4t_menu();
     test_filmoff_help();
     test_f4w_menu();

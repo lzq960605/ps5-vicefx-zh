@@ -4,8 +4,20 @@
 #include <stdint.h>
 #include "menu_zh_data.h"
 
+/* The menu starts in English. The pad and worker share this display-only preference. */
+static bool g_md_zh_enabled = false;
+static inline void md_zh_set(bool enabled)
+{
+    __atomic_store_n(&g_md_zh_enabled, enabled, __ATOMIC_RELEASE);
+}
+static inline bool md_zh_enabled()
+{
+    return __atomic_load_n(&g_md_zh_enabled, __ATOMIC_ACQUIRE);
+}
 static const char *md_zh(const char *text)
 {
+    if (!md_zh_enabled())
+        return text;
     uint64_t hash = 14695981039346656037ull;
     size_t length = 0;
     for (const unsigned char *p = (const unsigned char *)text; *p; ++p, ++length)
@@ -32,6 +44,8 @@ static const char *md_zh(const char *text)
 // in order and preserve file names, units, custom preset names and unknown data.
 static const char *md_zh_dynamic(const char *text, char *out, size_t cap)
 {
+    if (!md_zh_enabled())
+        return text;
     const char *fixed = md_zh(text);
     if (fixed != text)
         return fixed;

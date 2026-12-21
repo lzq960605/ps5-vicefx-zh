@@ -20,6 +20,8 @@ for en, zh in rows:
     if h in hashes:
         raise ValueError(f"Hash collision: {en} and {hashes[h]}")
     hashes[h] = en
+    if offset > 65535 or len(key) > 65535:
+        raise ValueError("Translation table exceeds compact 16-bit index")
     index.append((h, offset, len(key)))
     strings.append(zh)
     offset += len(zh.encode("utf-8")) + 1
@@ -29,7 +31,7 @@ with (root / "menu_zh_data.h").open("w", encoding="utf-8", newline="\n") as f:
     for zh in strings:
         f.write("    " + json.dumps(zh, ensure_ascii=False)[:-1] + '\\0"\n')
     f.write("    ;\n")
-    f.write("static const struct { uint64_t hash; uint32_t offset; uint16_t length; } md_zh_index[] = {\n")
+    f.write("static const struct __attribute__((packed)) { uint64_t hash; uint16_t offset; uint16_t length; } md_zh_index[] = {\n")
     for h, off, length in sorted(index):
         f.write(f"    {{0x{h:016x}ull, {off}u, {length}u}},\n")
     f.write("};\n")

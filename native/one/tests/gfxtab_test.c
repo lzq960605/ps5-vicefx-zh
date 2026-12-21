@@ -148,25 +148,8 @@ int main(void) {
         CHECK(t && strcmp(t, GX_TEXT[i].text) == 0, "label %#x gives \"%s\"", GX_TEXT[i].hash, GX_TEXT[i].text);
         for (size_t j = 0; j < i; j++)
             CHECK(GX_TEXT[j].hash != GX_TEXT[i].hash, "label %#x is there twice", GX_TEXT[i].hash);
-        const unsigned char *utf = (const unsigned char *)GX_TEXT[i].text;
-        while (*utf) {
-            if (*utf < 0x80) {
-                CHECK(*utf >= 32, "label %#x: no control bytes", GX_TEXT[i].hash);
-                utf++;
-                continue;
-            }
-            const unsigned n = (*utf >= 0xc2 && *utf <= 0xdf) ? 1u :
-                               (*utf >= 0xe0 && *utf <= 0xef) ? 2u :
-                               (*utf >= 0xf0 && *utf <= 0xf4) ? 3u : 0u;
-            CHECK(n != 0, "label %#x: UTF-8 lead byte", GX_TEXT[i].hash);
-            utf++;
-            for (unsigned j = 0; j < n; j++) {
-                CHECK((*utf & 0xc0u) == 0x80u, "label %#x: UTF-8 continuation byte", GX_TEXT[i].hash);
-                if (!*utf)
-                    break;
-                utf++;
-            }
-        }
+        for (const char *c = GX_TEXT[i].text; *c; c++)
+            CHECK(*c >= 32 && *c < 127, "label %#x: plain ASCII", GX_TEXT[i].hash);
         CHECK(GX_TEXT[i].hash != 0 && GX_TEXT[i].text[0], "label %zu: a hash and a text", i);
     }
     CHECK(gx_lookup(data, 0x12345678u) == NULL && gx_lookup(data, 0) == NULL, "a label that is not ours");

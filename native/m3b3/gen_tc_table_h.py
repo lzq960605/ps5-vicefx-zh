@@ -11,7 +11,6 @@ build's: not compared here, the module checks the var hashes against the PS5's o
 entry 16 B: u32 cycle hash | u32 var hash | u16 var index | u8 region | u8 sample | u16 mod half | u16 game half.
 """
 import hashlib
-import itertools
 import os
 import struct
 import sys
@@ -23,60 +22,6 @@ def fail(msg):
     sys.exit("gen_tc_table_h.py: " + msg)
 
 
-def pack_entries(entries):
-    """Dictionary of repeated (var, mod, game), then ordered cycle/sample groups."""
-    dictionary = {}
-    groups = bytearray()
-    for (cycle, rs), run in itertools.groupby(entries, key=lambda e: (e[1], e[2])):
-        run = list(run)
-        for first in range(0, len(run), 255):
-            part = run[first:first + 255]
-            groups += struct.pack("<BBB", cycle, rs, len(part))
-            for var, _, _, mod, game in part:
-                index = dictionary.setdefault((var, mod, game), len(dictionary))
-                if index > 65535:
-                    fail("lighting dictionary exceeds 16-bit index")
-                groups += struct.pack("<H", index)
-    raw = b"".join(struct.pack("<HHH", *key) for key in dictionary) + groups
-    return raw, len(dictionary)
-
-
-def lz_pack(raw):
-    """Small bounded byte-stream codec; each token is a literal or a backward match."""
-    out, literal, seen = bytearray(), bytearray(), {}
-    def flush():
-        if literal:
-            out.append(len(literal) - 1)
-            out.extend(literal)
-            literal.clear()
-
-    i = 0
-    while i < len(raw):
-        length, distance = 0, 0
-        if i + 4 <= len(raw):
-            previous = seen.get(raw[i:i + 4])
-            if previous is not None and i - previous <= 65535:
-                length, distance = 4, i - previous
-                while length < 130 and i + length < len(raw) and raw[previous + length] == raw[i + length]:
-                    length += 1
-        if length >= 4:
-            flush()
-            out.append(128 + length - 3)
-            out.extend(struct.pack("<H", distance))
-            step = length
-        else:
-            literal.append(raw[i])
-            step = 1
-            if len(literal) == 128:
-                flush()
-        for j in range(i, i + step):
-            if j + 4 <= len(raw):
-                seen[raw[j:j + 4]] = j
-        i += step
-    flush()
-    return out
-
-
 def main():
     if len(sys.argv) != 3:
         fail("usage: gen_tc_table_h.py <table.tctg | \"\"> <out.h>")
@@ -84,7 +29,7 @@ def main():
     lines = ["/* made by native/m3b3/gen_tc_table_h.py: the timecycle switch's table (tclight.inc). PRIVATE when it holds",
              " * entries: a lighting mod's data, never in a release or the public repository. */", "#pragma once"]
     if not src:
-        lines += ["#define TC_TAB_PRESENT 0", "#define TC_TAB_PACKED 0", '#define TC_TAB_LABEL ""', '#define TC_TAB_SHA ""',
+        lines += ["#define TC_TAB_PRESENT 0", '#define TC_TAB_LABEL ""', '#define TC_TAB_SHA ""',
                   "static const tc_entry k_tc_entries[1] = {};", "static const uint32_t k_tc_cycles[1] = {};",
                   "static const tc_var k_tc_vars[1] = {};",
                   "static const tc_table k_tc_table = {TC_TAB_LABEL, k_tc_entries, 0, k_tc_cycles, 0, k_tc_vars, 0};"]
@@ -125,16 +70,11 @@ def main():
     vs = sorted(var_hash.items())
     for k in range(0, len(vs), 6):
         lines.append("    " + " ".join("{%d, 0x%08xu}," % v for v in vs[k:k + 6]))
-    raw, dictionary_count = pack_entries(ents)
-    packed = lz_pack(raw)
-    lines += ["};", "#define TC_TAB_PACKED 1",
-              "#define TC_PACKED_RAW %du" % len(raw),
-              "#define TC_PACKED_DICT %du" % dictionary_count,
-              "static const uint8_t k_tc_packed[%d] = {" % len(packed)]
-    for k in range(0, len(packed), 24):
-        lines.append("    " + ",".join(map(str, packed[k:k + 24])) + ",")
+    lines += ["};", "static const tc_entry k_tc_entries[%d] = {" % count]
+    for k in range(0, count, 5):
+        lines.append("    " + " ".join("{%d, %d, 0x%02x, 0x%04x, 0x%04x}," % e for e in ents[k:k + 5]))
     lines += ["};",
-              "static tc_table k_tc_table = {TC_TAB_LABEL, nullptr, %du, k_tc_cycles, %du, k_tc_vars, %du};"
+              "static const tc_table k_tc_table = {TC_TAB_LABEL, k_tc_entries, %du, k_tc_cycles, %du, k_tc_vars, %du};"
               % (count, len(cycles), len(var_hash))]
     open(out, "w", newline="\n").write("\n".join(lines) + "\n")
     print("tc table: %s (sha %s) %d values, %d cycles, %d vars -> %s" % (label, sha, count, len(cycles), len(var_hash), out))

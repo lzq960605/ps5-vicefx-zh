@@ -21,7 +21,6 @@
  * NH9iG and takes /data/viceFx/ps5-fg-tclight away (else a write that crashed the game would come back at every launch).
  * Log: /data/viceFx/ps5-framegen-logs/ps5-tclight.txt, a line each time something changes. */
 #include "tc_switch.h"
-#include "tc_pack.h"
 #include "tc_table_data.h"
 
 #define TC_LOG "/data/viceFx/ps5-framegen-logs/ps5-tclight.txt"
@@ -153,24 +152,6 @@ static void tc_load(void)
 #if !TC_TAB_PRESENT
     flog(TC_LOG, "tclight: no lighting table in this build - nothing to do\n");
 #else
-#if TC_TAB_PACKED
-    if (!k_tc_table.e)
-    {
-        uint8_t *scratch = (uint8_t *)malloc(TC_PACKED_RAW);
-        tc_entry *entries = (tc_entry *)malloc((size_t)k_tc_table.n * sizeof(tc_entry));
-        const bool ok = scratch && entries &&
-            tc_unpack_bytes(k_tc_packed, sizeof(k_tc_packed), scratch, TC_PACKED_RAW) &&
-            tc_expand_entries(scratch, TC_PACKED_RAW, TC_PACKED_DICT, entries, k_tc_table.n, k_tc_table.ncyc);
-        free(scratch);
-        if (!ok)
-        {
-            free(entries);
-            tc_log("tclight: could not unpack lighting data; no writes\n");
-            return;
-        }
-        k_tc_table.e = entries;
-    }
-#endif
     const tc_table &t = k_tc_table;
     struct stat st;
     const bool marker = stat(TC_GUARD, &st) == 0, sw = flag_on(TC_SW);

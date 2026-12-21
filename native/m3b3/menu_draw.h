@@ -138,6 +138,7 @@ enum
                    * under Overlay, when Tuning has no room (md_build_pages) */
     IT_ORIGGAME,  /* upscaling (DESIGN-GAMEBLOOM-1219 commit 3): an action row -> ORIGINAL GAME SETTINGS (MD_LK), in the
                    * place of IT_GAMEGFX; Game graphics is back there instead with /data/viceFx/ps5-fg-menu-gamegfx */
+    IT_LANGUAGE, /* Tuning: English / Simplified Chinese, /data/viceFx/ps5-fg-lang-zh */
     IT_COUNT
 };
 /* IT_OVLPOS's values (the last one shown only) */
@@ -294,7 +295,8 @@ static const char *const MD_RENDER_OFF_HELP =
 #define MD_PAGES 25 /* + 20: WINDYLIGHTING (wf_menu.h MD_WF; Square from any page), 22: ADVANCED · FILM (MD_WA), 21:
                      * ADVANCED · LENS (MD_WL), 23: ADVANCED · EXTRA (MD_WX, LENSFX) and 24: ADVANCED · CARS (MD_WC,
                      * car gloss), Square round them */
-#define MD_MAX_ITEMS 10 /* rows on a page, at most (F4r: the upscaling page's ninth, 72 px a row; the merge of v0.9: the game patches page's tenth in F4 builds, 64 px a row) */
+#define MD_MAX_ITEMS 11 /* only Tuning may have eleven rows, with the Language option */
+#define MD_STANDARD_ITEMS 10 /* existing pages retain their previous capacity */
 #define MD_MAX_VALS 16
 /* V1 (THIET-KE-VICETUNER-PORT.md 3.1): the Field of view row's values as percents, one switch each
  * (/data/viceFx/ps5-fg-patch-fov-<pct>, native/one/patches.inc); PCTAB P9 (THIET-KE-PCTAB-1217.md 1.3): the PC's eight, 100 %
@@ -448,6 +450,7 @@ static const md_item MD_IT[IT_COUNT] = {
     {"▤", "Overlay position", 3, {"TOP", "BOTTOM", "AUTO", "CORNER"},
      "Where the STATS bar sits (Overlay row). At once. AUTO:\nthe bottom while OnionHEN Mod’s bar is set to the top."},
     {"◈", "Original game", 0, {}, "The game's own colour, bloom, grain and lens, and the\ntwo quality locks. From ViceTuner by HSgod."},
+    {"⚙", "Language", 2, {"ENGLISH", "简体中文"}, "Choose the menu language. Applies at once."},
 };
 static_assert(FAN_NVALS == 6, "the Fan row's values are k_fan_names");
 /* the Render resolution row's values, the highest first: the row starts at the one the game launched with */
@@ -750,14 +753,15 @@ static volatile int g_md_rcount[MD_PAGES] = {};
 /* page 3, the players' own XML patches: rows built at run time from the list the payload writes at launch (menu.inc
  * mx_build_rows; menu_preview.cpp fills samples). Every vals[] slot always points at a string. Pages 12 and 13 (the
  * VI-Patch page, md_vp_build) are built into the same rows: one of the three is shown at a time. */
-static md_item g_md_xitems[MD_MAX_ITEMS];
+static md_item g_md_xitems[MD_STANDARD_ITEMS];
 static volatile int g_md_xcount = 0;
 static char g_md_vp_title[2][48] = {"VI-PATCH", "VI-PATCH"}; /* page MD_VPG's title (md_vp_build), two sets */
 static volatile int g_md_vp_tset = 0;
 
 static void md_page_set(int page, const int *ids, int n, const md_state &s)
 {
-    for (int i = 0; i < n && i < MD_MAX_ITEMS; i++)
+    const int capacity = page == 1 ? MD_MAX_ITEMS : MD_STANDARD_ITEMS;
+    for (int i = 0; i < n && i < capacity; i++)
     {
         const int id = ids[i];
         md_item it = MD_IT[id];
@@ -919,7 +923,7 @@ static void md_page_set(int page, const int *ids, int n, const md_state &s)
         g_md_rows[page][i] = it;
         g_md_rowid[page][i] = id;
     }
-    g_md_rcount[page] = n < MD_MAX_ITEMS ? n : MD_MAX_ITEMS;
+    g_md_rcount[page] = n < capacity ? n : capacity;
 }
 /* the four pages from the values: rows that do not apply now are left out (the character guard runs with MOTION and
  * LSFG in SDR, LSFG's rows show with LSFG, "LSFG in HDR" in HDR only) */
@@ -961,26 +965,27 @@ static void md_build_pages(const md_state &s)
     /* Overlay position (owner 12-16), before Anti-Lag when Tuning keeps room for it, Anti-Lag, Fan, Save as preset and
      * Look & world (an FSR4 build always: 10 rows at most then); else under Overlay on Game patches (a build with
      * LSFG while LSFG runs in HDR: 8 rows there, 10 with it and the Menu button) */
-    const bool ovl_tuning = n + 5 <= MD_MAX_ITEMS;
+    const bool ovl_tuning = n + 5 <= MD_STANDARD_ITEMS;
     if (ovl_tuning)
         tuning[n++] = IT_OVLPOS;
     tuning[n++] = IT_ANTILAG;
     /* the Menu button (menu_key.h), beside Anti-Lag: Tuning has 9 rows at most with it in an FSR4 build (no LSFG
      * there). In a build with LSFG, LSFG in HDR already fills the page's 10: there it goes on Game patches (8 rows in
      * such a build), before Your XML patches */
-    const bool mk_tuning = n + 4 <= MD_MAX_ITEMS; /* it, Fan, Save as preset, Look & world */
+    const bool mk_tuning = n + 4 <= MD_STANDARD_ITEMS; /* it, Fan, Save as preset, Look & world */
     if (mk_tuning)
         tuning[n++] = IT_MENUKEY;
     tuning[n++] = IT_FAN; /* F5f */
     tuning[n++] = IT_SAVE;
+    tuning[n++] = IT_LANGUAGE;
     tuning[n++] = IT_LOOKWORLD; /* ViceTuner port V2: -> LOOK & WORLD (10 rows at most here) */
     int patches[MD_MAX_ITEMS], np = 0;
-    for (int i = 0; i < npatches && np < MD_MAX_ITEMS; i++)
+    for (int i = 0; i < npatches && np < MD_STANDARD_ITEMS; i++)
     {
-        if (PATCHES[i] == IT_XML && !mk_tuning && np < MD_MAX_ITEMS - 1)
+        if (PATCHES[i] == IT_XML && !mk_tuning && np < MD_STANDARD_ITEMS - 1)
             patches[np++] = IT_MENUKEY;
         patches[np++] = PATCHES[i];
-        if (PATCHES[i] == IT_OVERLAY && !ovl_tuning && np < MD_MAX_ITEMS - 1)
+        if (PATCHES[i] == IT_OVERLAY && !ovl_tuning && np < MD_STANDARD_ITEMS - 1)
             patches[np++] = IT_OVLPOS;
     }
     md_page_set(0, MAIN, (int)(sizeof(MAIN) / sizeof(MAIN[0])), s);
@@ -1018,7 +1023,7 @@ static void md_build_pages(const md_state &s)
      * test row (IT_F4R_KIT, a three-minute developer capture: the page holds MD_MAX_ITEMS rows) */
     /* as many as fit: a Pro in TAA mode has one row more */
     static const int f4rows[3] = {IT_F4TAA, IT_F4K_CMP, IT_F4K_FG};
-    for (int k = 0; G6_FSR4_F4 && k < 3 && m < MD_MAX_ITEMS; k++)
+    for (int k = 0; G6_FSR4_F4 && k < 3 && m < MD_STANDARD_ITEMS; k++)
         up[m++] = f4rows[k];
     md_page_set(4, up, m, s);
 }
@@ -1122,10 +1127,10 @@ struct md_gg_row
     int nopt;                  /* the choices a press steps through */
     uint32_t opt[MD_MAX_VALS]; /* choice k's value; k = 0 is PRESET (no own line) */
 };
-static md_gg_row g_md_ggr[MD_GG_NPAGES][MD_MAX_ITEMS];
-static int g_md_gg_val[MD_PAGES][MD_MAX_ITEMS]; /* the value each row of pages 5-11 shows (menu.inc's md_view.vals) */
+static md_gg_row g_md_ggr[MD_GG_NPAGES][MD_STANDARD_ITEMS];
+static int g_md_gg_val[MD_PAGES][MD_STANDARD_ITEMS]; /* the value each row of pages 5-11 shows (menu.inc's md_view.vals) */
 static char g_md_gg_vtxt[SS3_NROWS][SS_MAX_CHOICES][16]; /* the choices in capitals ("LOW", "0.5") */
-static char g_md_gg_help[2][MD_GG_NPAGES * MD_MAX_ITEMS][224]; /* two sets: the menu thread may still draw the last one */
+static char g_md_gg_help[2][MD_GG_NPAGES * MD_STANDARD_ITEMS][224]; /* two sets: the menu thread may still draw the last one */
 static int g_md_gg_hset = 0;
 
 static const char *const MD_GG_OFF_HELP = "OFF (/data/viceFx/ps5-fg-patch-seriess-off).\nRemove that file to use this page (next launch).";
@@ -1452,14 +1457,14 @@ static void md_build_gg_pages(const md_gg &g)
     {
         const int page = MD_GG + sp;
         int n = 0;
-        for (int i = 0; i < SS3_NROWS && n < MD_MAX_ITEMS; i++)
+        for (int i = 0; i < SS3_NROWS && n < MD_STANDARD_ITEMS; i++)
         {
             const ss_row *r = &k_ss_rows[i];
             if (r->page != sp || !md_gg_row_shown(g, r))
                 continue;
             md_gg_member(g, state, r, g_md_rows[page][n], g_md_ggr[sp][n], g_md_gg_val[page][n],
-                         hb[sp * MD_MAX_ITEMS + n], HN);
-            g_md_rows[page][n].help = hb[sp * MD_MAX_ITEMS + n];
+                         hb[sp * MD_STANDARD_ITEMS + n], HN);
+            g_md_rows[page][n].help = hb[sp * MD_STANDARD_ITEMS + n];
             g_md_rowid[page][n] = MD_GG_ID_BIT + r->bit;
             own_on[sp - 1] += ss_bit_get(&g.pick_set, r->bit);
             written_on[sp - 1] += ss_bit_get(&g.live.mask, r->bit);
@@ -1802,23 +1807,24 @@ static bool md_zh_codepoint(uint32_t cp)
            (cp >= 0x3000 && cp <= 0x303f) ||
            (cp >= 0xff00 && cp <= 0xffef);
 }
+static const mf_zh_glyph *md_zh_glyph(uint32_t cp)
+{
+    uint32_t lo = 0, hi = sizeof(g_mf_zh_glyphs) / sizeof(g_mf_zh_glyphs[0]);
+    while (lo < hi)
+    {
+        const uint32_t mid = lo + (hi - lo) / 2;
+        const mf_zh_glyph &glyph = g_mf_zh_glyphs[mid];
+        if (glyph.cp == cp)
+            return &glyph;
+        if (glyph.cp < cp)
+            lo = mid + 1;
+        else
+            hi = mid;
+    }
+    return nullptr;
+}
 static const mf_glyph *md_glyph(int font, uint32_t cp)
 {
-    if (md_zh_codepoint(cp))
-    {
-        uint32_t lo = 0, hi = sizeof(g_mf_zh_glyphs) / sizeof(g_mf_zh_glyphs[0]);
-        while (lo < hi)
-        {
-            const uint32_t mid = lo + (hi - lo) / 2;
-            const mf_glyph &glyph = g_mf_zh_glyphs[mid];
-            if (glyph.cp == cp)
-                return &glyph;
-            if (glyph.cp < cp)
-                lo = mid + 1;
-            else
-                hi = mid;
-        }
-    }
     const mf_font &f = g_mf_fonts[font];
     for (uint32_t i = f.first; i < (uint32_t)f.first + f.count; i++)
         if (g_mf_glyphs[i].cp == cp)
@@ -1832,9 +1838,15 @@ static float md_text_w(int font, const char *s, float sp)
     int n = 0;
     while (*s && *s != '\n')
     {
-        const mf_glyph *g = md_glyph(font, md_utf8(s));
-        if (g)
-            w += g->adv * (md_zh_codepoint(g->cp) ? (float)g_mf_fonts[font].px / MF_ZH_BASE : 1.f), n++;
+        const uint32_t cp = md_utf8(s);
+        if (md_zh_codepoint(cp))
+        {
+            const mf_zh_glyph *g = md_zh_glyph(cp);
+            if (g)
+                w += (float)g_mf_fonts[font].px, n++;
+        }
+        else if (const mf_glyph *g = md_glyph(font, cp))
+            w += g->adv, n++;
     }
     return w + (n > 1 ? sp * (float)(n - 1) : 0.f);
 }
@@ -1900,14 +1912,14 @@ static void md_glyph_blit(uint16_t *cv, const mf_glyph *g, int ox, int oy, md_rg
 }
 /* The Chinese atlas is shared by all seven menu sizes. Bilinear coverage
  * keeps the scaled monochrome glyphs smooth without seven copies in .rodata. */
-static float md_zh_sample(const mf_glyph *g, int x, int y)
+static float md_zh_sample(const mf_zh_glyph *g, int x, int y)
 {
     if (x < 0 || y < 0 || x >= g->w || y >= g->h)
         return 0.f;
     const uint32_t n = (uint32_t)(y * g->w + x);
     return (float)((g_mf_zh_bits[g->off + (n >> 3)] >> (n & 7u)) & 1u);
 }
-static void md_zh_blit(uint16_t *cv, const mf_glyph *g, int ox, int oy, md_rgb color, float scale)
+static void md_zh_blit(uint16_t *cv, const mf_zh_glyph *g, int ox, int oy, md_rgb color, float scale)
 {
     const int w = (int)(g->w * scale + 0.5f), h = (int)(g->h * scale + 0.5f);
     const int dx = (int)(g->xoff * scale + 0.5f), dy = (int)(g->yoff * scale + 0.5f);
@@ -1941,19 +1953,23 @@ static float md_text(uint16_t *cv, int font, float x, float y, const char *s, md
     float pen = x;
     while (*s && *s != '\n')
     {
-        const mf_glyph *g = md_glyph(font, md_utf8(s));
-        if (!g)
-            continue;
-        const bool chinese = md_zh_codepoint(g->cp);
-        const float scale = chinese ? (float)g_mf_fonts[font].px / MF_ZH_BASE : 1.f;
-        if (g->w)
+        const uint32_t cp = md_utf8(s);
+        if (md_zh_codepoint(cp))
         {
-            if (chinese)
-                md_zh_blit(cv, g, (int)(pen + 0.5f), (int)(y + 0.5f), k, scale);
-            else
-                md_glyph_blit(cv, g, (int)(pen + 0.5f), (int)(y + 0.5f), k, style);
+            if (const mf_zh_glyph *g = md_zh_glyph(cp))
+            {
+                const float scale = (float)g_mf_fonts[font].px / MF_ZH_BASE;
+                if (g->w)
+                    md_zh_blit(cv, g, (int)(pen + 0.5f), (int)(y + 0.5f), k, scale);
+                pen += (float)g_mf_fonts[font].px + sp;
+            }
         }
-        pen += g->adv * scale + sp;
+        else if (const mf_glyph *g = md_glyph(font, cp))
+        {
+            if (g->w)
+                md_glyph_blit(cv, g, (int)(pen + 0.5f), (int)(y + 0.5f), k, style);
+            pen += g->adv + sp;
+        }
     }
     return pen;
 }
@@ -2231,15 +2247,15 @@ static void md_render(uint16_t *cv, const md_view &v)
         float x = L;
         md_dot(cv, x + 8, y + 15, MD_CYAN, 7);
         if (v.real_fps >= 0)
-            snprintf(s, sizeof(s), "%d 真实帧", v.real_fps);
+            snprintf(s, sizeof(s), md_zh_enabled() ? "%d 真实帧" : "%d REAL", v.real_fps);
         else
-            snprintf(s, sizeof(s), "-- 真实帧");
+            snprintf(s, sizeof(s), md_zh_enabled() ? "-- 真实帧" : "-- REAL");
         x = md_text(cv, MF_STAT, x + 26, y, s, md_rgb{200, 230, 245}, 2.f) + 44.f;
         md_dot(cv, x + 8, y + 15, MD_MAG, 7);
         if (v.gen_fps >= 0)
-            snprintf(s, sizeof(s), "%d 生成帧", v.gen_fps);
+            snprintf(s, sizeof(s), md_zh_enabled() ? "%d 生成帧" : "%d GEN", v.gen_fps);
         else
-            snprintf(s, sizeof(s), "-- 生成帧");
+            snprintf(s, sizeof(s), md_zh_enabled() ? "-- 生成帧" : "-- GEN");
         x = md_text(cv, MF_STAT, x + 26, y, s, md_rgb{245, 205, 235}, 2.f) + 56.f;
         md_text(cv, MF_STAT, x, y, v.hdr ? "HDR 10-BIT" : "SDR 8-BIT",
                 MD_VICE ? md_rgb{196, 190, 222} : md_rgb{150, 158, 190}, 2.f); /* Vice: lighter, on the brighter sky */
@@ -2255,7 +2271,7 @@ static void md_render(uint16_t *cv, const md_view &v)
     const md_item *items = md_page_items(v.page, &count);
     if (count > MD_MAX_ITEMS)
         count = MD_MAX_ITEMS;
-    const float row_h = count > 9 ? 64.f : count > 8 ? 72.f : count > 7 ? 80.f : count > 6 ? 90.f : (float)MD_ROW_H;
+    const float row_h = count > 10 ? 58.f : count > 9 ? 64.f : count > 8 ? 72.f : count > 7 ? 80.f : count > 6 ? 90.f : (float)MD_ROW_H;
     for (int i = 0; i < count; i++)
     {
         const md_item &it = items[i];
@@ -2313,12 +2329,13 @@ static void md_render(uint16_t *cv, const md_view &v)
                 pw = (float)(int)md_max(tw + 82.f, rx_end - 20.f - lx - need);
         }
         const float pcx = rx_end - pw / 2.f;
+        const float pill_radius = count > 10 ? 27.f : 30.f;
         md_text(cv, lfw, lx, rc - 26, md_fit(lfw, label, rx_end - pw - 20.f - lx, cut, sizeof(cut)), lc, 0.f);
-        md_capsule(cv, pcx, rc, pw / 2.f, 30.f, 30.f, col, on ? 0.35f : 0.f, 7.f, on ? 0.14f : 0.06f, 1.f, 1.f);
+        md_capsule(cv, pcx, rc, pw / 2.f, pill_radius, pill_radius, col, on ? 0.35f : 0.f, 7.f, on ? 0.14f : 0.06f, 1.f, 1.f);
         float tx;
         if (sel) /* the knob */
         {
-            md_capsule(cv, pcx, rc, pw / 2.f, 30.f, 30.f, MD_MAG, 0.f, 1.f, 0.22f, 0.f, 1.f);
+            md_capsule(cv, pcx, rc, pw / 2.f, pill_radius, pill_radius, MD_MAG, 0.f, 1.f, 0.22f, 0.f, 1.f);
             md_dot(cv, pcx - pw / 2.f + 30.f, rc, MD_MAG, 13.f);
             tx = pcx - pw / 2.f + 56.f;
         }
@@ -2334,6 +2351,15 @@ static void md_render(uint16_t *cv, const md_view &v)
         float y = MD_Y0 + (float)count * row_h + (count > 8 ? 14.f : 26.f); /* F4r: nine rows - clear of the footer */
         for (int line = 0; line < 2 && *h; line++, y += 36.f)
         {
+            if (!md_zh_enabled())
+            {
+                md_text(cv, MF_HELP, L, y, h, md_rgb{154, 163, 192}, 0.f);
+                while (*h && *h != '\n')
+                    h++;
+                if (*h == '\n')
+                    h++;
+                continue;
+            }
             const char *end = h;
             while (*end && *end != '\n')
                 end++;
@@ -2476,10 +2502,10 @@ struct md_vp_row
 {
     int kind, arg, val; /* val: the value shown (menu.inc's md_view.vals) */
 };
-static md_vp_row g_md_vprow[MD_MAX_ITEMS];
-static char g_md_vp_help[2][MD_MAX_ITEMS][224]; /* two sets: the menu thread may still draw the last one */
-static char g_md_vp_lbl[2][MD_MAX_ITEMS][48];
-static const char *g_md_vp_fvals[2][MD_MAX_ITEMS][MD_MAX_VALS];
+static md_vp_row g_md_vprow[MD_STANDARD_ITEMS];
+static char g_md_vp_help[2][MD_STANDARD_ITEMS][224]; /* two sets: the menu thread may still draw the last one */
+static char g_md_vp_lbl[2][MD_STANDARD_ITEMS][48];
+static const char *g_md_vp_fvals[2][MD_STANDARD_ITEMS][MD_MAX_VALS];
 static int g_md_vp_hset = 0;
 static const char *const MD_VP_ONOFF[2] = {"OFF", "ON"};
 static const char *const MD_VP_HIDESHOW[2] = {"HIDE", "SHOW"};
@@ -3017,10 +3043,10 @@ static void md_vp_build(md_vp &vp, int page)
             nb += md_vp_builtin_shown(vp, vp.e[i]);
             nn += md_vp_is_new(vp.e[i]);
         }
-        md_vp_row u[MD_MAX_ITEMS];
+        md_vp_row u[MD_STANDARD_ITEMS];
         for (int g = VP_G_CAMERA; g <= VP_G_LAST; g++)
         {
-            const int nu = md_vp_units(vp, g, u, MD_MAX_ITEMS);
+            const int nu = md_vp_units(vp, g, u, MD_STANDARD_ITEMS);
             if (!nu)
                 continue; /* a group with no usable entry in this file is left out */
             char l1[256] = "";
@@ -3112,8 +3138,8 @@ static void md_vp_build(md_vp &vp, int page)
     {
         const int g = vp.group >= VP_G_CAMERA && vp.group <= VP_G_LAST ? vp.group : VP_G_CAMERA;
         snprintf(g_md_vp_title[t], sizeof(g_md_vp_title[0]), "VI-PATCH · %s", VP_GROUPS[g].title);
-        md_vp_row u[MD_MAX_ITEMS];
-        const int nu = md_vp_units(vp, g, u, MD_MAX_ITEMS);
+        md_vp_row u[MD_STANDARD_ITEMS];
+        const int nu = md_vp_units(vp, g, u, MD_STANDARD_ITEMS);
         for (int k = 0; k < nu; k++)
         {
             char l2[200];
@@ -3531,10 +3557,10 @@ static void md_render_stats(uint16_t *cv, const md_stats_view &v)
     /* 40 REAL   120 TOTAL */
     md_num(s, sizeof(s), v.real_fps, "");
     float x = md_stext(cv, x0, y, s, VAL) + gap;
-    x = md_stext(cv, x, y, "真实帧", LABEL) + 3.f * gap;
+    x = md_stext(cv, x, y, md_zh_enabled() ? "真实帧" : "REAL", LABEL) + 3.f * gap;
     md_num(s, sizeof(s), v.total_fps, "");
     x = md_stext(cv, x, y, s, VAL) + gap;
-    md_stext(cv, x, y, "总帧率", LABEL);
+    md_stext(cv, x, y, md_zh_enabled() ? "总帧率" : "TOTAL", LABEL);
     /* the rows in three columns: label, temperature / duty, use / clock */
     const float c1 = x0 + 80.f, c2 = c1 + 96.f;
     /* CPU 63°C 47% */
@@ -3553,7 +3579,7 @@ static void md_render_stats(uint16_t *cv, const md_stats_view &v)
     md_stext(cv, c2, y, s, VAL);
     /* FAN 38% */
     y += line;
-    md_stext(cv, x0, y, "风扇", LABEL);
+    md_stext(cv, x0, y, md_zh_enabled() ? "风扇" : "FAN", LABEL);
     md_num(s, sizeof(s), v.fan_pct, "%");
     md_stext(cv, c1, y, s, v.fan_pct < 0 ? LABEL : md_level_col(v.fan_pct, 70, 90));
     /* APU 212 W (sceKernelGetSocPowerConsumption: its 8 lanes in mW, summed as PrefBar does, which calls it the SoC /

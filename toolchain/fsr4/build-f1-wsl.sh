@@ -53,9 +53,7 @@ RUN14=${RUN14:-$HOME/ps5vk/run14}
 F1_OUT=${F1_OUT:-ps5-fg-f2b.elf}  # F2b/F3: the chain on the game's own frames, nothing held, + the TAA log (fsr4_f2.inc)
 cd "$R"
 [ -d "$TC/PS5SX2" ] && [ -d "$TC/sdk285" ] || { echo "run toolchain/setup.sh and clone PS5SX2 first"; exit 1; }
-if [ "${G6_FSR4_F4:-0}" != 1 ] || [ -z "${F4_RELEASE_ELF:-}" ]; then
-  [ -f "$RUN14/jobs.txt" ] || { echo "no student run at $RUN14 (m3/run14_build.sh)"; exit 1; }
-fi
+[ -f "$RUN14/jobs.txt" ] || { echo "no student run at $RUN14 (m3/run14_build.sh)"; exit 1; }
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 if [ "${G6_FSR4_F4:-0}" = 1 ]; then
   # F4t (G6_FSR4_LSFG=1, THIET-KE-F4T-LSFG.md 4.1): LSFG 3.1 beside FSR4 - the owner's console only: its shaders are
@@ -66,29 +64,25 @@ if [ "${G6_FSR4_F4:-0}" = 1 ]; then
     [ "${G6_FSR4_FG:-1}" = 1 ] || { echo "G6_FSR4_LSFG=1 needs G6_FSR4_FG=1"; exit 1; }
   fi
   F4_OUT=${F4_OUT:-$([ "$G6_FSR4_LSFG" = 1 ] && echo ps5-fg-f4t.elf || echo ps5-fg-f4.elf)}
-  if [ -n "${F4_RELEASE_ELF:-}" ]; then
-    python3 -I "$F/recover_f4_release.py" "$F4_RELEASE_ELF" "$F/fsr4_f4_data.h"
-  else
-    # F4e: the chains whose last kernel keeps the output's alpha -> $RUN14/f4e (student) and $RUN14/f4et (teacher);
-    # f4d/ and f4dt/ stay F4d's (the launch-profile pairs, alpha 0), f4/ and f4t/ F4c's
-    F4_STU=${F4_STU:-f4n_b1500n1500}
-    [ -f "$RUN14/$F4_STU/jobs.txt" ] || { echo "no F4j chains at $RUN14/$F4_STU (see this script's header)"; exit 1; }
-    # F4c: the teacher (FSR4-Lite FP16 fp16P5h, menu "FSR4 FULL"): its kernels and weights from ps5-fsr4-lite/p2, copied to
-    # $RUN14/f4t by fsr4/make_teacher_chain.py (made here when it is not there yet; delete the folder to remake it)
-    # F7c (12-13): default f4ut = f4nt + --ultra-4u (the 720p -> 4K pair P5h_4u runs FSR4's own Ultra Performance model
-    # from ps5-fsr4-lite/p2/model_ultraperf, made by p2/run_model_2160.sh MODEL=ultraperf OUT=model_ultraperf); F4_TEA=f4nt
-    # builds F7b's teacher (the quality model at 3.0x)
-    F4_TEA=${F4_TEA:-f4ut}
-    [ -f "$RUN14/f4mt/jobs.txt" ] || python3 "$F/make_teacher_chain.py" "$RUN14/f4mt" --keep-alpha
-    [ -f "$RUN14/f4nt/jobs.txt" ] || python3 "$F/make_teacher_chain.py" "$RUN14/f4nt" --keep-alpha --native-n
-    [ -f "$RUN14/f4ut/jobs.txt" ] || python3 "$F/make_teacher_chain.py" "$RUN14/f4ut" --keep-alpha --native-n --ultra-4u
-    [ -f "$RUN14/$F4_TEA/jobs.txt" ] || { echo "no teacher chains at $RUN14/$F4_TEA"; exit 1; }
-    for n in f4_exp f4_rcas f4_hist f4_grain f4_hal f4_dofa f4_dofp f4_dofg f4_dofz f4_pass; do   # Step B: the depth of field's four; F4f: the exposure is one kernel (f4_exp_a + f4_exp_b up to F4e); F4l: RCAS; 2b; WindyFilm 5a: the grain template; 5b: halation and bloom; FILM-TAA: the TAA output's copy
-      glslangValidator -V --target-env vulkan1.1 -o "$T/$n.spv" "$F/$n.comp" > /dev/null
-      spirv-val --target-env vulkan1.1 "$T/$n.spv"
-    done
-    python3 -I "$F/gen_f4_h.py" "$RUN14/$F4_STU" "$RUN14/$F4_TEA" "$T" "$F/fsr4_f4_data.h"
-  fi
+  # F4e: the chains whose last kernel keeps the output's alpha -> $RUN14/f4e (student) and $RUN14/f4et (teacher);
+  # f4d/ and f4dt/ stay F4d's (the launch-profile pairs, alpha 0), f4/ and f4t/ F4c's
+  F4_STU=${F4_STU:-f4n_b1500n1500}
+  [ -f "$RUN14/$F4_STU/jobs.txt" ] || { echo "no F4j chains at $RUN14/$F4_STU (see this script's header)"; exit 1; }
+  # F4c: the teacher (FSR4-Lite FP16 fp16P5h, menu "FSR4 FULL"): its kernels and weights from ps5-fsr4-lite/p2, copied to
+  # $RUN14/f4t by fsr4/make_teacher_chain.py (made here when it is not there yet; delete the folder to remake it)
+  # F7c (12-13): default f4ut = f4nt + --ultra-4u (the 720p -> 4K pair P5h_4u runs FSR4's own Ultra Performance model
+  # from ps5-fsr4-lite/p2/model_ultraperf, made by p2/run_model_2160.sh MODEL=ultraperf OUT=model_ultraperf); F4_TEA=f4nt
+  # builds F7b's teacher (the quality model at 3.0x)
+  F4_TEA=${F4_TEA:-f4ut}
+  [ -f "$RUN14/f4mt/jobs.txt" ] || python3 "$F/make_teacher_chain.py" "$RUN14/f4mt" --keep-alpha
+  [ -f "$RUN14/f4nt/jobs.txt" ] || python3 "$F/make_teacher_chain.py" "$RUN14/f4nt" --keep-alpha --native-n
+  [ -f "$RUN14/f4ut/jobs.txt" ] || python3 "$F/make_teacher_chain.py" "$RUN14/f4ut" --keep-alpha --native-n --ultra-4u
+  [ -f "$RUN14/$F4_TEA/jobs.txt" ] || { echo "no teacher chains at $RUN14/$F4_TEA"; exit 1; }
+  for n in f4_exp f4_rcas f4_hist f4_grain f4_hal f4_dofa f4_dofp f4_dofg f4_dofz f4_pass; do   # Step B: the depth of field's four; F4f: the exposure is one kernel (f4_exp_a + f4_exp_b up to F4e); F4l: RCAS; 2b; WindyFilm 5a: the grain template; 5b: halation and bloom; FILM-TAA: the TAA output's copy
+    glslangValidator -V --target-env vulkan1.1 -o "$T/$n.spv" "$F/$n.comp" > /dev/null
+    spirv-val --target-env vulkan1.1 "$T/$n.spv"
+  done
+  python3 -I "$F/gen_f4_h.py" "$RUN14/$F4_STU" "$RUN14/$F4_TEA" "$T" "$F/fsr4_f4_data.h"
   [ -f native/one/ps5-fg.elf ] && [ ! -f native/one/ps5-fg-f0.elf ] && cp native/one/ps5-fg.elf native/one/ps5-fg-f0.elf
   (
     . "$TC/env.sh"

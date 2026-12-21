@@ -75,6 +75,7 @@ static volatile bool g_menu_open = false;
 static volatile int g_menu_page = 0;
 static volatile int g_menu_sel = 0;
 static volatile uint32_t g_menu_change = 1; /* bumped on every visible change (the menu is drawn again) */
+static volatile int g_menu_lang_pending = -1; /* the worker persists a language-only pick */
 static volatile uint32_t g_menu_values = 0; /* bumped on every value change (the worker writes the switches) */
 static uint32_t g_menu_values_applied = 0;
 #if G6_FSR4_F4
@@ -935,7 +936,7 @@ static void mp_summary(char *s, size_t n, const mp_preset &p)
     size_t o = 0;
     auto add = [&](const char *a, const char *b) {
         if (o < n)
-            o += (size_t)snprintf(s + o, n - o, "%s%s%s", o ? " · " : "", md_zh(a), md_zh(b));
+            o += (size_t)snprintf(s + o, n - o, "%s%s%s", o ? " · " : "", a, b);
     };
     int v;
     if ((v = mp_val(p, IT_MODE)) >= 0)
@@ -979,11 +980,8 @@ static const char *mp_make_help(int shown, bool stock)
     const float hw = (float)(MD_W - 2 * MD_L);
     g_mp_help_i ^= 1;
     char *h = g_mp_help[g_mp_help_i];
-    char zh1[200], zh2[200];
-    const char *t1 = md_zh_dynamic(l1, zh1, sizeof(zh1));
-    const char *t2 = md_zh_dynamic(l2, zh2, sizeof(zh2));
-    snprintf(h, sizeof(g_mp_help[0]), "%s\n%s", md_fit(MF_HELP, t1, hw, c1, sizeof(c1)),
-             md_fit(MF_HELP, t2, hw, c2, sizeof(c2)));
+    snprintf(h, sizeof(g_mp_help[0]), "%s\n%s", md_fit(MF_HELP, l1, hw, c1, sizeof(c1)),
+             md_fit(MF_HELP, l2, hw, c2, sizeof(c2)));
     return h;
 }
 /* the Preset row's value and the pages, from the values as they are now (the pad thread on a change; the worker,
@@ -1905,6 +1903,9 @@ struct menu_gpx
 static menu_gpx g_gpx = {};
 static void menu_read_values(void)
 {
+    const int lang_pending = __atomic_load_n(&g_menu_lang_pending, __ATOMIC_ACQUIRE);
+    g_ival[IT_LANGUAGE] = lang_pending >= 0 ? lang_pending : (flag_on("lang-zh") ? 1 : 0);
+    md_zh_set(g_ival[IT_LANGUAGE] != 0);
     g_ival[IT_MODE] = menu_mode_from_switches();
 #if G6_FSR3
     g_ival[IT_GEN] = flag_on("fsr3") ? GEN_FSR3 : flag_on("lsfg") ? GEN_LSFG : GEN_MOTION;
@@ -2643,6 +2644,13 @@ static void menu_input(uint32_t b, uint64_t now)
         mp_apply(next);
     else
         g_ival[id] = next;
+    if (id == IT_LANGUAGE)
+    {
+        md_zh_set(next != 0);
+        __atomic_store_n(&g_menu_lang_pending, next, __ATOMIC_RELEASE);
+        menu_refresh();
+        return;
+    }
     /* one weather patch at a time (native/one/patches.inc applies only the story fix when both are on): Dynamic weather
      * picks from every cycle with no forecast, the Story Mode Weather Fix sets the chapter's season */
     if (id == IT_WEATHER && next == 1)
@@ -3795,6 +3803,9 @@ static void menu_poll(void)
         menu_refresh();
         mpad_unlock();
     }
+    const int lang = __atomic_exchange_n(&g_menu_lang_pending, -1, __ATOMIC_ACQ_REL);
+    if (lang >= 0)
+        flag_set("lang-zh", lang != 0);
     const uint32_t v = g_menu_values;
     if (v == g_menu_values_applied)
         return;

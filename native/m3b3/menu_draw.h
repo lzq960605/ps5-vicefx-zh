@@ -1796,12 +1796,35 @@ static uint32_t md_utf8(const char *&s)
         cp = (cp << 6) | ((uint8_t)*s++ & 0x3Fu);
     return cp;
 }
+static bool md_zh_codepoint(uint32_t cp)
+{
+    return (cp >= 0x4e00 && cp <= 0x9fff) ||
+           (cp >= 0x3000 && cp <= 0x303f) ||
+           (cp >= 0xff00 && cp <= 0xffef);
+}
 static const mf_glyph *md_glyph(int font, uint32_t cp)
 {
-    if (cp >= 0x4e00 && cp <= 0x9fff)
-        for (const auto &entry : g_mf_zh_glyphs)
-            if (entry.font == font && entry.glyph.cp == cp)
-                return &entry.glyph;
+    if (md_zh_codepoint(cp))
+    {
+        for (const auto &range : g_mf_zh_ranges)
+        {
+            if (range.font != font)
+                continue;
+            uint32_t lo = range.first, hi = range.first + range.count;
+            while (lo < hi)
+            {
+                const uint32_t mid = lo + (hi - lo) / 2;
+                const mf_glyph &glyph = g_mf_zh_glyphs[mid].glyph;
+                if (glyph.cp == cp)
+                    return &glyph;
+                if (glyph.cp < cp)
+                    lo = mid + 1;
+                else
+                    hi = mid;
+            }
+            break;
+        }
+    }
     const mf_font &f = g_mf_fonts[font];
     for (uint32_t i = f.first; i < (uint32_t)f.first + f.count; i++)
         if (g_mf_glyphs[i].cp == cp)
@@ -1875,7 +1898,7 @@ static void md_glyph_blit(uint16_t *cv, const mf_glyph *g, int ox, int oy, md_rg
             if (x < 0 || x >= g_md_cw)
                 continue;
             const uint32_t n = (uint32_t)(j * g->w + i);
-            const uint32_t v = ((g->cp >= 0x4e00 && g->cp <= 0x9fff ? g_mf_zh_bits : g_mf_bits)[g->off + (n >> 1)] >> ((n & 1u) * 4u)) & 15u;
+            const uint32_t v = ((md_zh_codepoint(g->cp) ? g_mf_zh_bits : g_mf_bits)[g->off + (n >> 1)] >> ((n & 1u) * 4u)) & 15u;
             if (v)
                 md_over(md_px(cv, x, y), kk, (float)v * (g_md_text_a / 15.f));
         }
@@ -2141,7 +2164,7 @@ static void md_render(uint16_t *cv, const md_view &v)
     md_text(cv, MF_TITLE, L, MD_INSET + 34, "FRAME GEN", MD_WHITE, 3.f, MD_TITLE_GRAD);
 #endif
     md_text(cv, MF_SUB, L + 2, MD_INSET + 136,
-            v.page == MD_TR ? "TRAINER"
+            md_zh(v.page == MD_TR ? "TRAINER"
             : MD_TR_IS_SUB(v.page) ? TR_SUB_TITLES[v.page - MD_TRP]
             : v.page == MD_LK ? "ORIGINAL GAME SETTINGS" /* DESIGN-GAMEBLOOM-1219 D1, both builds */
             : v.page == MD_WF ? "WINDYLIGHTING" /* owner 12-17: the film and the lighting (wf_menu.h WF_R_LIGHT) */
@@ -2157,7 +2180,7 @@ static void md_render(uint16_t *cv, const md_view &v)
             : v.page == 2 ? "GAME PATCHES"
             : v.page == 1 ? "TUNING"
                           : G6_FSR4_F4 ? "GITHUB.COM/WINDYSTRIFE" /* F4 builds (the owner's, 2026-12-04) */
-                                       : "PS5-MVFG  ·  " MD_VERSION,
+                                       : "PS5-MVFG  ·  " MD_VERSION),
             MD_VICE ? md_rgb{111, 243, 255} : MD_MAG, 7.f); /* Vice: the logo's cyan (hot pink: 4.7:1 on the sky) */
     const int sx = MD_W - MD_INSET - 150, sy = MD_INSET + 26;
     md_image(cv, g_mf_glow, sx, sy, MD_MAG, 0.9f);
@@ -2170,15 +2193,15 @@ static void md_render(uint16_t *cv, const md_view &v)
         float x = L;
         md_dot(cv, x + 8, y + 15, MD_CYAN, 7);
         if (v.real_fps >= 0)
-            snprintf(s, sizeof(s), "%d REAL", v.real_fps);
+            snprintf(s, sizeof(s), "%d 真实帧", v.real_fps);
         else
-            snprintf(s, sizeof(s), "-- REAL");
+            snprintf(s, sizeof(s), "-- 真实帧");
         x = md_text(cv, MF_STAT, x + 26, y, s, md_rgb{200, 230, 245}, 2.f) + 44.f;
         md_dot(cv, x + 8, y + 15, MD_MAG, 7);
         if (v.gen_fps >= 0)
-            snprintf(s, sizeof(s), "%d GEN", v.gen_fps);
+            snprintf(s, sizeof(s), "%d 生成帧", v.gen_fps);
         else
-            snprintf(s, sizeof(s), "-- GEN");
+            snprintf(s, sizeof(s), "-- 生成帧");
         x = md_text(cv, MF_STAT, x + 26, y, s, md_rgb{245, 205, 235}, 2.f) + 56.f;
         md_text(cv, MF_STAT, x, y, v.hdr ? "HDR 10-BIT" : "SDR 8-BIT",
                 MD_VICE ? md_rgb{196, 190, 222} : md_rgb{150, 158, 190}, 2.f); /* Vice: lighter, on the brighter sky */
@@ -2272,11 +2295,18 @@ static void md_render(uint16_t *cv, const md_view &v)
         float y = MD_Y0 + (float)count * row_h + (count > 8 ? 14.f : 26.f); /* F4r: nine rows - clear of the footer */
         for (int line = 0; line < 2 && *h; line++, y += 36.f)
         {
-            md_text(cv, MF_HELP, L, y, h, md_rgb{154, 163, 192}, 0.f);
-            while (*h && *h != '\n')
-                h++;
-            if (*h == '\n')
-                h++;
+            const char *end = h;
+            while (*end && *end != '\n')
+                end++;
+            char text[512], clipped[512];
+            const size_t n = (size_t)(end - h);
+            const size_t copy = n < sizeof(text) - 1 ? n : sizeof(text) - 1;
+            memcpy(text, h, copy);
+            text[copy] = 0;
+            const char *translated = md_zh(text);
+            md_text(cv, MF_HELP, L, y, md_fit(MF_HELP, translated, MD_W - 2 * L, clipped, sizeof(clipped)),
+                    md_rgb{154, 163, 192}, 0.f);
+            h = *end == '\n' ? end + 1 : end;
         }
     }
     const float yf = MD_H - MD_INSET - 62;

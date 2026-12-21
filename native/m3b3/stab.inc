@@ -11,6 +11,7 @@
  * then every word is put from the picks. No file, no log, no allocation on a game thread: counters and a small ring
  * of events the worker logs. Without the switch nothing jumps here and this file keeps tables nobody reads. */
 #include "stab.h"
+#include "stab_zh.h"
 #include "stab_rows.h"
 #if WF_HAVE_LENSPIC
 #include "stab_card.h" /* #37 L3: the lens picture card over the tab (setup.sh stages it with wlp_menu.h) */
@@ -903,7 +904,7 @@ static bool stab_build_now(void)
     /* the new labels' text objects, before the lookup may answer them */
     const uint32_t from = __atomic_load_n(&g_stab_nlab, __ATOMIC_ACQUIRE), to = g_stab_pages.L.n;
     for (uint32_t i = from; i < to && i < STAB_LAB_MAX; i++)
-        g_stab_text[i][0] = GAME_BASE + STAB_VA_TEXT_VT, g_stab_text[i][1] = (uint64_t)(uintptr_t)g_stab_pages.L.s[i];
+        g_stab_text[i][0] = GAME_BASE + STAB_VA_TEXT_VT, g_stab_text[i][1] = (uint64_t)(uintptr_t)stab_zh_text(g_stab_pages.L.s[i]);
     if (to > from)
         __atomic_store_n(&g_stab_nlab, to, __ATOMIC_RELEASE);
     mpad_unlock();

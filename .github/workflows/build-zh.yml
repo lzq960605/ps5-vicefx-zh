@@ -26,7 +26,8 @@ jobs:
           echo "a1f9216ba68a06be6af0c0767852184b9716e31ec3f2fef65e054606dc7a879f  upstream-v1.0.0.elf" | sha256sum -c -
       - name: Build FSR4 module and payload
         run: |
-          G6_FSR4_F4=1 F4_RELEASE_ELF="$PWD/upstream-v1.0.0.elf" F4_OUT=vicefx-zh-payload.elf \
+          python3 native/m3b3/fsr4/recover_tc_release.py upstream-v1.0.0.elf "$RUNNER_TEMP/lighting.tctg"
+          TC_TABLE="$RUNNER_TEMP/lighting.tctg" G6_FSR4_LSFG=1 G6_FSR4_F4=1 F4_RELEASE_ELF="$PWD/upstream-v1.0.0.elf" F4_OUT=vicefx-zh-payload.elf \
             bash toolchain/fsr4/build-f1-wsl.sh
           python3 -I native/tools/region_check.py native/one/vicefx-zh-payload.elf
       - name: Build resident auto-launcher

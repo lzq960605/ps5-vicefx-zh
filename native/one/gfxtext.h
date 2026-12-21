@@ -8,150 +8,150 @@ static const struct gx_text {
     uint32_t hash;
     const char *text;
 } GX_TEXT[] = {
-    {0x8107a1bcu, "Graphics Settings"}, /* the tab's title (ours: GX_TAB_TITLE; owner, 2026-12-11: "Graphics Settings", not MVFG as on 12-09) */
-    {0x28a43c76u, "Video"}, /* the section of the video settings' rows (their struct's own attribute, getter 0x8b19230) */
-    {0xe195934bu, "Advanced Graphics"}, /* the section of the advanced graphics rows (their struct's, getter 0x8b191f0) */
-    {0x9a46cdb1u, "Graphics"}, /* the section of the fwGraphicsSettings rows */
-    {0xff7f05deu, "Adapter"}, /* Video.AdapterIndex */
-    {0xd56256b3u, "AdapterIndex - the graphics adapter (a PC setting)"}, /* its note */
-    {0x51b058b3u, "Output"}, /* Video.OutputIndex */
-    {0x18ec72d6u, "OutputIndex - the display output (a PC setting)"}, /* its note */
-    {0x43998925u, "Triple Buffered"}, /* Video.TripleBuffered */
-    {0xd06f3e3cu, "TripleBuffered - on / off"}, /* its note */
-    {0xfb0e70c2u, "VSync"}, /* Video.VSync */
-    {0x690e11f7u, "VSync - 0 to 2"}, /* its note */
-    {0x6896de76u, "Ambient Lighting Quality"}, /* Graphics.AmbientLightingQuality (+0xc58) */
-    {0x0651dd7eu, "AmbientLightingQuality - quality level, default 1"}, /* its note */
-    {0x19c1ad65u, "Anisotropic Filtering"}, /* Graphics.AnisotropicFiltering (+0xc5c) */
-    {0xbc823ad0u, "AnisotropicFiltering - number, default 0"}, /* its note */
-    {0x1861e5a6u, "Desired FPS"}, /* Graphics.DesiredFPS (+0xc60) */
-    {0xd9331a9fu, "DesiredFPS - number, default 30"}, /* its note */
-    {0x89163eb1u, "Sun Shadow Quality"}, /* Graphics.DirectionalShadowQuality (+0xc64) */
-    {0x713dc7ebu, "DirectionalShadowQuality - quality level, default 0"}, /* its note */
-    {0x0b25dfcfu, "FSR Quality"}, /* Graphics.FsrQuality (+0xc68) */
-    {0xda15102au, "FsrQuality - number, default 0"}, /* its note */
-    {0x588b587fu, "Global Illumination Quality"}, /* Graphics.GlobalIlluminationQuality (+0xc6c) */
-    {0x1c34418eu, "GlobalIlluminationQuality - quality level, default 0"}, /* its note */
-    {0x727fc65cu, "Graphics Quality Preset"}, /* Graphics.GraphicsQualityPreset (+0xc70) */
-    {0x07baef5du, "GraphicsQualityPreset - number, default 0"}, /* its note */
-    {0x3e8c994eu, "Hair Quality"}, /* Graphics.HairQuality (+0xc74) */
-    {0x5c7bb3e9u, "HairQuality - quality level, default 0"}, /* its note */
-    {0x3fd45547u, "Lighting Quality"}, /* Graphics.LightingQuality (+0xc78) */
-    {0x4c716b1du, "LightingQuality - quality level, default 0"}, /* its note */
-    {0x82cba269u, "Local Shadow Quality"}, /* Graphics.LocalShadowQuality (+0xc7c) */
-    {0x2fe9195eu, "LocalShadowQuality - quality level, default 0"}, /* its note */
-    {0xb96bda6du, "Mirror Quality"}, /* Graphics.MirrorQuality (+0xc80) */
-    {0x104ac344u, "MirrorQuality - quality level, default 0"}, /* its note */
-    {0x544b440fu, "Particle Quality"}, /* Graphics.ParticleQuality (+0xc84) */
-    {0x965f44b5u, "ParticleQuality - quality level, default 0"}, /* its note */
-    {0xcd676af6u, "Reflection Quality"}, /* Graphics.ReflectionQuality (+0xc88) */
-    {0xe8f5471eu, "ReflectionQuality - quality level, default 0"}, /* its note */
-    {0xfa0f3db5u, "Subsurface Scatter Quality"}, /* Graphics.SubsurfaceScatterQuality (+0xc8c) */
-    {0x4e4c6a04u, "SubsurfaceScatterQuality - quality level, default 1"}, /* its note */
-    {0x949a6d1eu, "TAA Quality"}, /* Graphics.Taa (+0xc90) */
-    {0x9016bdb5u, "Taa - quality level, default 1"}, /* its note */
-    {0x0f986bb4u, "Tessellation Quality"}, /* Graphics.Tessellation (+0xc94) */
-    {0x9e79b35cu, "Tessellation - quality level, default 0"}, /* its note */
-    {0x78f76accu, "Texture Quality"}, /* Graphics.TextureQuality (+0xc98) */
-    {0xf3ad0f6fu, "TextureQuality - quality level, default 0"}, /* its note */
-    {0x893e9ed3u, "Volumetrics Quality"}, /* Graphics.VolumetricsQuality (+0xc9c) */
-    {0x3591e44eu, "VolumetricsQuality - quality level, default 0"}, /* its note */
-    {0xc43d3b9fu, "Water Quality"}, /* Graphics.WaterQuality (+0xca0) */
-    {0x0026e7f8u, "WaterQuality - quality level, default 0"}, /* its note */
-    {0xd1ccb6deu, "Async Compute"}, /* AdvancedGraphics.AsyncComputeEnabled (+0xcb4) */
-    {0x133ddf31u, "AsyncComputeEnabled - on / off, default 1"}, /* its note */
-    {0x21ea1218u, "Alpha Transmission"}, /* AdvancedGraphics.AlphaTransmission (+0xcb8) */
-    {0x328dc9f4u, "BVH Quality"}, /* AdvancedGraphics.BvhQuality (+0xcbc) */
-    {0xcb87dff1u, "BvhQuality - quality level, default 0"}, /* its note */
-    {0x29cb2e71u, "Damage Models"}, /* AdvancedGraphics.DamageModelsEnabled (+0xcc0) */
-    {0xa16c8c72u, "DamageModelsEnabled - on / off, default 1"}, /* its note */
-    {0xc527c1e7u, "Decal Quality"}, /* AdvancedGraphics.DecalQuality (+0xcc4) */
-    {0xdbb50da8u, "DecalQuality - quality level, default 2"}, /* its note */
-    {0x32acbb73u, "Deep Surface Quality"}, /* AdvancedGraphics.DeepsurfaceQuality (+0xccc) */
-    {0x0406ae28u, "DeepsurfaceQuality - quality level, default 2"}, /* its note */
-    {0x053f8e3bu, "Sun Screen Space Shadow Quality"}, /* AdvancedGraphics.DirectionalScreenSpaceShadowQuality (+0xcd0) */
-    {0x64b67320u, "DirectionalScreenSpaceShadowQuality - number, default 0"}, /* its note */
-    {0x1e97cf85u, "FSR Sharpen"}, /* AdvancedGraphics.FsrSharpen (+0xcd4) */
-    {0xf45efb84u, "FsrSharpen - number, default 0.2"}, /* its note */
-    {0x79fb2767u, "Fur Display Quality"}, /* AdvancedGraphics.FurDisplayQuality (+0xcd8) */
-    {0xbed60833u, "FurDisplayQuality - quality level, default 1"}, /* its note */
-    {0x2aa5addau, "Grass LOD"}, /* AdvancedGraphics.GrassLod (+0xcdc) */
-    {0xee794b6cu, "GrassLod - number, default 1"}, /* its note */
-    {0xf77d32f9u, "Hair GPU Memory Budget"}, /* AdvancedGraphics.HairGpuMemoryBudget (+0xce0) */
-    {0x75f80ed6u, "HairGpuMemoryBudget - quality level, default 0"}, /* its note */
-    {0x8df88222u, "Hair Simulation Quality"}, /* AdvancedGraphics.HairSimulationQuality (+0xce4) */
-    {0x4cad0abeu, "HairSimulationQuality - quality level, default 0"}, /* its note */
-    {0xb95fc799u, "LOD Scale"}, /* AdvancedGraphics.LodScale (+0xce8) */
-    {0x3a79f82au, "LodScale - number, default 1"}, /* its note */
-    {0x19c192b9u, "Texture Streaming Quality"}, /* AdvancedGraphics.TextureStreamingQuality (+0xd28): no title label of its own, ours (GX_TITLE) */
-    {0xb86db37bu, "Lens Flares Res Div Exponent"}, /* AdvancedGraphics.LensFlaresScreenResDivExponent (+0xd2c): no title label of its own, ours (GX_TITLE) */
-    {0xd6ce6581u, "Motion Blur"}, /* AdvancedGraphics.MotionBlur (+0xd30) */
-    {0xbe0d49f4u, "MotionBlur - on / off, default 1"}, /* its note */
-    {0x4d021b51u, "Particle Lighting Quality"}, /* AdvancedGraphics.ParticleLightingQuality (+0xd3c) */
-    {0x17ff61dfu, "ParticleLightingQuality - quality level, default 0"}, /* its note */
-    {0x251cce6eu, "Ped Max Texture Quality"}, /* AdvancedGraphics.PedMaxTextureQuality (+0xd40): no title label of its own, ours (GX_TITLE) */
-    {0x3bd708b9u, "Ped Prop Max Texture Quality"}, /* AdvancedGraphics.PedPropMaxTextureQuality (+0xd44): no title label of its own, ours (GX_TITLE) */
-    {0x601b87d8u, "POM Quality"}, /* AdvancedGraphics.pOMQuality (+0xd48) */
-    {0x58c6a7b7u, "pOMQuality - quality level, default 1"}, /* its note */
-    {0x1501c237u, "RT Sun Shadows"}, /* AdvancedGraphics.RtDirectionalShadows (+0xd4c) */
-    {0x24e6fd43u, "RT Local Shadows"}, /* AdvancedGraphics.RtLocalShadows (+0xd50) */
-    {0x7eb728ddu, "RT LOD Light Shadows"}, /* AdvancedGraphics.RtLODLightShadows (+0xd54) */
-    {0x8ef0e277u, "RT Dynamic Shadows"}, /* AdvancedGraphics.RtDynamicShadows (+0xd55) */
-    {0x0bf61c5cu, "Scaling Mode"}, /* AdvancedGraphics.ScalingMode (+0xd58) */
-    {0xc4631129u, "ScalingMode - scaling ratio, default 0"}, /* its note */
-    {0x75c70485u, "Scattering Volume Quality"}, /* AdvancedGraphics.ScatteringVolumeQuality (+0xd5c) */
-    {0xd1968c6cu, "ScatteringVolumeQuality - quality level, default 1"}, /* its note */
-    {0xe0b5f504u, "Shadow Alpha Shadow Quality"}, /* AdvancedGraphics.ShadowAlphaShadowQuality (+0xd60) */
-    {0xaa793d00u, "ShadowAlphaShadowQuality - quality level, default 0"}, /* its note */
-    {0xe79c3f8fu, "Shadow Alpha Tinted Shadows"}, /* AdvancedGraphics.ShadowAlphaTintedShadows (+0xd64) */
-    {0x9d5c3548u, "ShadowAlphaTintedShadows - on / off, default 0"}, /* its note */
-    {0x2282abf1u, "Shadow Grass Shadows"}, /* AdvancedGraphics.ShadowGrassShadows (+0xd68) */
-    {0xaf06fc15u, "ShadowGrassShadows - quality level, default 1"}, /* its note */
-    {0xe0fd16f8u, "Shadow Long Shadows"}, /* AdvancedGraphics.ShadowLongShadows (+0xd6c) */
-    {0x29c39892u, "ShadowLongShadows - on / off, default 0"}, /* its note */
-    {0x6834d987u, "Shadow Particle Shadows"}, /* AdvancedGraphics.ShadowParticleShadows (+0xd6d) */
-    {0x41f72f8cu, "ShadowParticleShadows - on / off, default 0"}, /* its note */
-    {0x73c258a0u, "Shadow Soft Shadows"}, /* AdvancedGraphics.ShadowSoftShadows (+0xd70) */
-    {0xb5203db4u, "ShadowSoftShadows - quality level, default 0"}, /* its note */
-    {0xe24e577eu, "Sharpen"}, /* AdvancedGraphics.SharpenEnabled (+0xd74): no title label of its own, ours (GX_TITLE) */
-    {0x9fc86f40u, "Sharpen Intensity"}, /* AdvancedGraphics.SharpenIntensity (+0xd78) */
-    {0xd8227d6bu, "SharpenIntensity - number, default 1"}, /* its note */
-    {0x9c47ea42u, "Terrain Quality"}, /* AdvancedGraphics.TerrainQuality (+0xd80) */
-    {0x6abac474u, "TerrainQuality - quality level, default 0"}, /* its note */
-    {0x0a002f12u, "Terrain Shadow Quality"}, /* AdvancedGraphics.TerrainShadowQuality (+0xd84) */
-    {0xdb358169u, "TerrainShadowQuality - quality level, default 1"}, /* its note */
-    {0xba2b2657u, "Tree Quality"}, /* AdvancedGraphics.TreeQuality (+0xd8c) */
-    {0xffeb863eu, "TreeQuality - quality level, default 0"}, /* its note */
-    {0xa1783cb0u, "Tree Tessellation"}, /* AdvancedGraphics.TreeTessellationEnabled (+0xd90) */
-    {0x24682e0bu, "TreeTessellationEnabled - on / off, default 0"}, /* its note */
-    {0x479c9364u, "Vehicle LOD Bias"}, /* AdvancedGraphics.VehicleLodBias (+0xd98) */
-    {0x4cc0bc67u, "VehicleLodBias - number, default 0"}, /* its note */
-    {0xaadb87cfu, "Volumetrics Lighting Quality"}, /* AdvancedGraphics.VolumetricsLightingQuality (+0xda4) */
-    {0x06127053u, "VolumetricsLightingQuality - quality level, default 1"}, /* its note */
-    {0x8a446cc3u, "Volumetrics Raymarch Quality"}, /* AdvancedGraphics.VolumetricsRaymarchQuality (+0xda8) */
-    {0xd68324f2u, "VolumetricsRaymarchQuality - quality level, default 1"}, /* its note */
-    {0xdaf15de8u, "Volumetrics Raymarch Res Unclamped"}, /* AdvancedGraphics.VolumetricsRaymarchResolutionUnclamped (+0xdac) */
-    {0x7be69fcfu, "VolumetricsRaymarchResolutionUnclamped - on / off, default 0"}, /* its note */
-    {0x0bd3a384u, "Water Lighting Quality"}, /* AdvancedGraphics.WaterLightingQuality (+0xdb0) */
-    {0x70a9f115u, "WaterLightingQuality - quality level, default 0"}, /* its note */
-    {0x447c567eu, "Water Reflection Res X"}, /* AdvancedGraphics.WaterReflectionResX (+0xdb4): no title label of its own, ours (GX_TITLE) */
-    {0x72b232e9u, "Water Reflection Res Y"}, /* AdvancedGraphics.WaterReflectionResY (+0xdb8): no title label of its own, ours (GX_TITLE) */
-    {0x5e402366u, "Water Reflection SSR"}, /* AdvancedGraphics.WaterReflectionSSR (+0xdbc) */
-    {0xd51762c0u, "WaterReflectionSSR - on / off, default 1"}, /* its note */
-    {0x24cb1f6cu, "Water Reflection Quality"}, /* AdvancedGraphics.WaterReflectionQuality (+0xdc0) */
-    {0x4d14a412u, "WaterReflectionQuality - quality level, default 1"}, /* its note */
-    {0x3df56743u, "Water Refraction Quality"}, /* AdvancedGraphics.WaterRefractionQuality (+0xdc4) */
-    {0xcf769761u, "WaterRefractionQuality - quality level, default 1"}, /* its note */
-    {0xd5c4a187u, "Water Simulation Quality"}, /* AdvancedGraphics.WaterSimulationQuality (+0xdc8) */
-    {0xa7f09a54u, "WaterSimulationQuality - quality level, default 2"}, /* its note */
-    {0x4b91c0f1u, "Water Surface Wave Sim Quality"}, /* AdvancedGraphics.WaterSurfaceWaveSimQuality (+0xdcc) */
-    {0x0e57fd01u, "WaterSurfaceWaveSimQuality - quality level, default 2"}, /* its note */
-    {0xca83aa05u, "Water Tessellation Quality"}, /* AdvancedGraphics.WaterTessellationQuality (+0xdd0) */
-    {0x8956da84u, "WaterTessellationQuality - quality level, default 2"}, /* its note */
-    {0xac7dca88u, "World Height Shadow Quality"}, /* AdvancedGraphics.WorldHeightShadowQuality (+0xdd8) */
-    {0x7444526cu, "WorldHeightShadowQuality - number, default 0"}, /* its note */
-    {0x978155a1u, "Map MSAA"}, /* AdvancedGraphics.MapMSAA (+0xddc) */
-    {0x8d01bf56u, "MapMSAA - on / off, default 0"}, /* its note */
+    {0x8107a1bcu, "图形设置"}, /* the tab's title (ours: GX_TAB_TITLE; owner, 2026-12-11: "Graphics Settings", not MVFG as on 12-09) */
+    {0x28a43c76u, "视频"}, /* the section of the video settings' rows (their struct's own attribute, getter 0x8b19230) */
+    {0xe195934bu, "高级图形"}, /* the section of the advanced graphics rows (their struct's, getter 0x8b191f0) */
+    {0x9a46cdb1u, "图形"}, /* the section of the fwGraphicsSettings rows */
+    {0xff7f05deu, "显卡适配器"}, /* Video.AdapterIndex */
+    {0xd56256b3u, "显卡适配器：显卡适配器（PC 参数）"}, /* its note */
+    {0x51b058b3u, "显示输出"}, /* Video.OutputIndex */
+    {0x18ec72d6u, "显示输出：显示输出（PC 参数）"}, /* its note */
+    {0x43998925u, "三重缓冲"}, /* Video.TripleBuffered */
+    {0xd06f3e3cu, "三重缓冲：开关"}, /* its note */
+    {0xfb0e70c2u, "垂直同步"}, /* Video.VSync */
+    {0x690e11f7u, "垂直同步：0 至 2"}, /* its note */
+    {0x6896de76u, "环境光照质量"}, /* Graphics.AmbientLightingQuality (+0xc58) */
+    {0x0651dd7eu, "环境光照质量：质量等级，默认值：1"}, /* its note */
+    {0x19c1ad65u, "各向异性过滤"}, /* Graphics.AnisotropicFiltering (+0xc5c) */
+    {0xbc823ad0u, "各向异性过滤：数值，默认值：0"}, /* its note */
+    {0x1861e5a6u, "目标帧率"}, /* Graphics.DesiredFPS (+0xc60) */
+    {0xd9331a9fu, "目标帧率：数值，默认值：30"}, /* its note */
+    {0x89163eb1u, "太阳阴影质量"}, /* Graphics.DirectionalShadowQuality (+0xc64) */
+    {0x713dc7ebu, "太阳阴影质量：质量等级，默认值：0"}, /* its note */
+    {0x0b25dfcfu, "FSR 质量"}, /* Graphics.FsrQuality (+0xc68) */
+    {0xda15102au, "FSR 质量：数值，默认值：0"}, /* its note */
+    {0x588b587fu, "全局光照质量"}, /* Graphics.GlobalIlluminationQuality (+0xc6c) */
+    {0x1c34418eu, "全局光照质量：质量等级，默认值：0"}, /* its note */
+    {0x727fc65cu, "画质预设"}, /* Graphics.GraphicsQualityPreset (+0xc70) */
+    {0x07baef5du, "画质预设：数值，默认值：0"}, /* its note */
+    {0x3e8c994eu, "头发质量"}, /* Graphics.HairQuality (+0xc74) */
+    {0x5c7bb3e9u, "头发质量：质量等级，默认值：0"}, /* its note */
+    {0x3fd45547u, "光照质量"}, /* Graphics.LightingQuality (+0xc78) */
+    {0x4c716b1du, "光照质量：质量等级，默认值：0"}, /* its note */
+    {0x82cba269u, "局部阴影质量"}, /* Graphics.LocalShadowQuality (+0xc7c) */
+    {0x2fe9195eu, "局部阴影质量：质量等级，默认值：0"}, /* its note */
+    {0xb96bda6du, "镜面质量"}, /* Graphics.MirrorQuality (+0xc80) */
+    {0x104ac344u, "镜面质量：质量等级，默认值：0"}, /* its note */
+    {0x544b440fu, "粒子质量"}, /* Graphics.ParticleQuality (+0xc84) */
+    {0x965f44b5u, "粒子质量：质量等级，默认值：0"}, /* its note */
+    {0xcd676af6u, "反射质量"}, /* Graphics.ReflectionQuality (+0xc88) */
+    {0xe8f5471eu, "反射质量：质量等级，默认值：0"}, /* its note */
+    {0xfa0f3db5u, "次表面散射质量"}, /* Graphics.SubsurfaceScatterQuality (+0xc8c) */
+    {0x4e4c6a04u, "次表面散射质量：质量等级，默认值：1"}, /* its note */
+    {0x949a6d1eu, "TAA 质量"}, /* Graphics.Taa (+0xc90) */
+    {0x9016bdb5u, "TAA 质量：质量等级，默认值：1"}, /* its note */
+    {0x0f986bb4u, "曲面细分质量"}, /* Graphics.Tessellation (+0xc94) */
+    {0x9e79b35cu, "曲面细分质量：质量等级，默认值：0"}, /* its note */
+    {0x78f76accu, "纹理质量"}, /* Graphics.TextureQuality (+0xc98) */
+    {0xf3ad0f6fu, "纹理质量：质量等级，默认值：0"}, /* its note */
+    {0x893e9ed3u, "体积效果质量"}, /* Graphics.VolumetricsQuality (+0xc9c) */
+    {0x3591e44eu, "体积效果质量：质量等级，默认值：0"}, /* its note */
+    {0xc43d3b9fu, "水体质量"}, /* Graphics.WaterQuality (+0xca0) */
+    {0x0026e7f8u, "水体质量：质量等级，默认值：0"}, /* its note */
+    {0xd1ccb6deu, "异步计算"}, /* AdvancedGraphics.AsyncComputeEnabled (+0xcb4) */
+    {0x133ddf31u, "异步计算：开关，默认值：1"}, /* its note */
+    {0x21ea1218u, "透明光线透射"}, /* AdvancedGraphics.AlphaTransmission (+0xcb8) */
+    {0x328dc9f4u, "光追包围盒质量"}, /* AdvancedGraphics.BvhQuality (+0xcbc) */
+    {0xcb87dff1u, "光追包围盒质量：质量等级，默认值：0"}, /* its note */
+    {0x29cb2e71u, "损伤模型"}, /* AdvancedGraphics.DamageModelsEnabled (+0xcc0) */
+    {0xa16c8c72u, "损伤模型：开关，默认值：1"}, /* its note */
+    {0xc527c1e7u, "贴花质量"}, /* AdvancedGraphics.DecalQuality (+0xcc4) */
+    {0xdbb50da8u, "贴花质量：质量等级，默认值：2"}, /* its note */
+    {0x32acbb73u, "深层表面质量"}, /* AdvancedGraphics.DeepsurfaceQuality (+0xccc) */
+    {0x0406ae28u, "深层表面质量：质量等级，默认值：2"}, /* its note */
+    {0x053f8e3bu, "太阳屏幕空间阴影质量"}, /* AdvancedGraphics.DirectionalScreenSpaceShadowQuality (+0xcd0) */
+    {0x64b67320u, "太阳屏幕空间阴影质量：数值，默认值：0"}, /* its note */
+    {0x1e97cf85u, "FSR 锐化"}, /* AdvancedGraphics.FsrSharpen (+0xcd4) */
+    {0xf45efb84u, "FSR 锐化：数值，默认值：0.2"}, /* its note */
+    {0x79fb2767u, "毛皮显示质量"}, /* AdvancedGraphics.FurDisplayQuality (+0xcd8) */
+    {0xbed60833u, "毛皮显示质量：质量等级，默认值：1"}, /* its note */
+    {0x2aa5addau, "草地细节层级"}, /* AdvancedGraphics.GrassLod (+0xcdc) */
+    {0xee794b6cu, "草地细节层级：数值，默认值：1"}, /* its note */
+    {0xf77d32f9u, "头发显存预算"}, /* AdvancedGraphics.HairGpuMemoryBudget (+0xce0) */
+    {0x75f80ed6u, "头发显存预算：质量等级，默认值：0"}, /* its note */
+    {0x8df88222u, "头发模拟质量"}, /* AdvancedGraphics.HairSimulationQuality (+0xce4) */
+    {0x4cad0abeu, "头发模拟质量：质量等级，默认值：0"}, /* its note */
+    {0xb95fc799u, "细节层级比例"}, /* AdvancedGraphics.LodScale (+0xce8) */
+    {0x3a79f82au, "细节层级比例：数值，默认值：1"}, /* its note */
+    {0x19c192b9u, "纹理流送质量"}, /* AdvancedGraphics.TextureStreamingQuality (+0xd28): no title label of its own, ours (GX_TITLE) */
+    {0xb86db37bu, "镜头光斑分辨率系数"}, /* AdvancedGraphics.LensFlaresScreenResDivExponent (+0xd2c): no title label of its own, ours (GX_TITLE) */
+    {0xd6ce6581u, "动态模糊"}, /* AdvancedGraphics.MotionBlur (+0xd30) */
+    {0xbe0d49f4u, "动态模糊：开关，默认值：1"}, /* its note */
+    {0x4d021b51u, "粒子光照质量"}, /* AdvancedGraphics.ParticleLightingQuality (+0xd3c) */
+    {0x17ff61dfu, "粒子光照质量：质量等级，默认值：0"}, /* its note */
+    {0x251cce6eu, "人物纹理质量上限"}, /* AdvancedGraphics.PedMaxTextureQuality (+0xd40): no title label of its own, ours (GX_TITLE) */
+    {0x3bd708b9u, "人物道具纹理质量上限"}, /* AdvancedGraphics.PedPropMaxTextureQuality (+0xd44): no title label of its own, ours (GX_TITLE) */
+    {0x601b87d8u, "视差遮蔽贴图质量"}, /* AdvancedGraphics.pOMQuality (+0xd48) */
+    {0x58c6a7b7u, "视差遮蔽贴图质量：质量等级，默认值：1"}, /* its note */
+    {0x1501c237u, "光追太阳阴影"}, /* AdvancedGraphics.RtDirectionalShadows (+0xd4c) */
+    {0x24e6fd43u, "光追局部阴影"}, /* AdvancedGraphics.RtLocalShadows (+0xd50) */
+    {0x7eb728ddu, "光追远景光源阴影"}, /* AdvancedGraphics.RtLODLightShadows (+0xd54) */
+    {0x8ef0e277u, "光追动态阴影"}, /* AdvancedGraphics.RtDynamicShadows (+0xd55) */
+    {0x0bf61c5cu, "缩放模式"}, /* AdvancedGraphics.ScalingMode (+0xd58) */
+    {0xc4631129u, "缩放模式：缩放比例，默认值：0"}, /* its note */
+    {0x75c70485u, "体积散射质量"}, /* AdvancedGraphics.ScatteringVolumeQuality (+0xd5c) */
+    {0xd1968c6cu, "体积散射质量：质量等级，默认值：1"}, /* its note */
+    {0xe0b5f504u, "透明阴影质量"}, /* AdvancedGraphics.ShadowAlphaShadowQuality (+0xd60) */
+    {0xaa793d00u, "透明阴影质量：质量等级，默认值：0"}, /* its note */
+    {0xe79c3f8fu, "带色透明阴影"}, /* AdvancedGraphics.ShadowAlphaTintedShadows (+0xd64) */
+    {0x9d5c3548u, "带色透明阴影：开关，默认值：0"}, /* its note */
+    {0x2282abf1u, "草地阴影"}, /* AdvancedGraphics.ShadowGrassShadows (+0xd68) */
+    {0xaf06fc15u, "草地阴影：质量等级，默认值：1"}, /* its note */
+    {0xe0fd16f8u, "长阴影"}, /* AdvancedGraphics.ShadowLongShadows (+0xd6c) */
+    {0x29c39892u, "长阴影：开关，默认值：0"}, /* its note */
+    {0x6834d987u, "粒子阴影"}, /* AdvancedGraphics.ShadowParticleShadows (+0xd6d) */
+    {0x41f72f8cu, "粒子阴影：开关，默认值：0"}, /* its note */
+    {0x73c258a0u, "柔和阴影"}, /* AdvancedGraphics.ShadowSoftShadows (+0xd70) */
+    {0xb5203db4u, "柔和阴影：质量等级，默认值：0"}, /* its note */
+    {0xe24e577eu, "锐化"}, /* AdvancedGraphics.SharpenEnabled (+0xd74): no title label of its own, ours (GX_TITLE) */
+    {0x9fc86f40u, "锐化强度"}, /* AdvancedGraphics.SharpenIntensity (+0xd78) */
+    {0xd8227d6bu, "锐化强度：数值，默认值：1"}, /* its note */
+    {0x9c47ea42u, "地形质量"}, /* AdvancedGraphics.TerrainQuality (+0xd80) */
+    {0x6abac474u, "地形质量：质量等级，默认值：0"}, /* its note */
+    {0x0a002f12u, "地形阴影质量"}, /* AdvancedGraphics.TerrainShadowQuality (+0xd84) */
+    {0xdb358169u, "地形阴影质量：质量等级，默认值：1"}, /* its note */
+    {0xba2b2657u, "树木质量"}, /* AdvancedGraphics.TreeQuality (+0xd8c) */
+    {0xffeb863eu, "树木质量：质量等级，默认值：0"}, /* its note */
+    {0xa1783cb0u, "树木曲面细分"}, /* AdvancedGraphics.TreeTessellationEnabled (+0xd90) */
+    {0x24682e0bu, "树木曲面细分：开关，默认值：0"}, /* its note */
+    {0x479c9364u, "载具细节偏移"}, /* AdvancedGraphics.VehicleLodBias (+0xd98) */
+    {0x4cc0bc67u, "载具细节偏移：数值，默认值：0"}, /* its note */
+    {0xaadb87cfu, "体积光照质量"}, /* AdvancedGraphics.VolumetricsLightingQuality (+0xda4) */
+    {0x06127053u, "体积光照质量：质量等级，默认值：1"}, /* its note */
+    {0x8a446cc3u, "体积光线步进质量"}, /* AdvancedGraphics.VolumetricsRaymarchQuality (+0xda8) */
+    {0xd68324f2u, "体积光线步进质量：质量等级，默认值：1"}, /* its note */
+    {0xdaf15de8u, "体积步进分辨率不限"}, /* AdvancedGraphics.VolumetricsRaymarchResolutionUnclamped (+0xdac) */
+    {0x7be69fcfu, "体积步进分辨率不限：开关，默认值：0"}, /* its note */
+    {0x0bd3a384u, "水体光照质量"}, /* AdvancedGraphics.WaterLightingQuality (+0xdb0) */
+    {0x70a9f115u, "水体光照质量：质量等级，默认值：0"}, /* its note */
+    {0x447c567eu, "水面反射横向分辨率"}, /* AdvancedGraphics.WaterReflectionResX (+0xdb4): no title label of its own, ours (GX_TITLE) */
+    {0x72b232e9u, "水面反射纵向分辨率"}, /* AdvancedGraphics.WaterReflectionResY (+0xdb8): no title label of its own, ours (GX_TITLE) */
+    {0x5e402366u, "水面屏幕空间反射"}, /* AdvancedGraphics.WaterReflectionSSR (+0xdbc) */
+    {0xd51762c0u, "水面屏幕空间反射：开关，默认值：1"}, /* its note */
+    {0x24cb1f6cu, "水面反射质量"}, /* AdvancedGraphics.WaterReflectionQuality (+0xdc0) */
+    {0x4d14a412u, "水面反射质量：质量等级，默认值：1"}, /* its note */
+    {0x3df56743u, "水面折射质量"}, /* AdvancedGraphics.WaterRefractionQuality (+0xdc4) */
+    {0xcf769761u, "水面折射质量：质量等级，默认值：1"}, /* its note */
+    {0xd5c4a187u, "水体模拟质量"}, /* AdvancedGraphics.WaterSimulationQuality (+0xdc8) */
+    {0xa7f09a54u, "水体模拟质量：质量等级，默认值：2"}, /* its note */
+    {0x4b91c0f1u, "水面波浪模拟质量"}, /* AdvancedGraphics.WaterSurfaceWaveSimQuality (+0xdcc) */
+    {0x0e57fd01u, "水面波浪模拟质量：质量等级，默认值：2"}, /* its note */
+    {0xca83aa05u, "水面曲面细分质量"}, /* AdvancedGraphics.WaterTessellationQuality (+0xdd0) */
+    {0x8956da84u, "水面曲面细分质量：质量等级，默认值：2"}, /* its note */
+    {0xac7dca88u, "世界高度阴影质量"}, /* AdvancedGraphics.WorldHeightShadowQuality (+0xdd8) */
+    {0x7444526cu, "世界高度阴影质量：数值，默认值：0"}, /* its note */
+    {0x978155a1u, "地图多重采样抗锯齿"}, /* AdvancedGraphics.MapMSAA (+0xddc) */
+    {0x8d01bf56u, "地图多重采样抗锯齿：开关，默认值：0"}, /* its note */
 };
 #define GX_NTEXT (sizeof(GX_TEXT) / sizeof(GX_TEXT[0]))
 /* the rows whose setting has no title label in the game's definitions: the member's data (its record - 0x18, what a

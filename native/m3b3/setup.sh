@@ -263,6 +263,7 @@ cp "$M3/vt_look.h" /tmp/vt_look.h         # ViceTuner's looks and table builder 
 cp "$NATIVE/one/look_rows.h" /tmp/look_rows.h # the look tick's site and handshake, shared with the payload
 cp "$NATIVE/one/trainer_rows.h" /tmp/trainer_rows.h   # the Trainer's addresses and ids, shared with the payload
 cp "$NATIVE/one/trainer_holds.h" /tmp/trainer_holds.h # round 2: the holds planner (menu_tr.h, trainer.inc; host-tested)
+cp "$M3/stab_zh.h" /tmp/stab_zh.h
 cp "$M3/stab.h" /tmp/stab.h               # the settings tab's rows, labels, values, sync rule (host-tested)
 cp "$M3/lk_words.h" /tmp/lk_words.h       # ... its ViceTuner page's grids and words (stab.h; VPVT 5, host-tested)
 cp "$M3/stab.inc" /tmp/stab.inc           # ... its entries, glue and poll (after menu.inc)

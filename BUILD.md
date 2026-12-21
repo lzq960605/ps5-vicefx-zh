@@ -110,4 +110,12 @@ After preparing the Linux toolchain and PS5SX2 as above:
 
     G6_FSR4_F4=1 F4_RELEASE_ELF=/path/to/ps5-vicefx-1.0.0.elf bash toolchain/fsr4/build-f1-wsl.sh
 
-Optional private upstream game tables are still not included.
+The optional lighting table shipped inside that same official ELF can also be
+reconstructed locally (17,720 entries, 27 cycles and 41 variables). To build
+with the same FSR4-adjacent LSFG and lighting switches as the official release:
+
+    python3 native/m3b3/fsr4/recover_tc_release.py /path/to/ps5-vicefx-1.0.0.elf /tmp/lighting.tctg
+    TC_TABLE=/tmp/lighting.tctg G6_FSR4_LSFG=1 G6_FSR4_F4=1 F4_RELEASE_ELF=/path/to/ps5-vicefx-1.0.0.elf bash toolchain/fsr4/build-f1-wsl.sh
+
+The lighting table itself is a temporary build input, not a repository or
+standalone release asset. LSFG requires the user's own Lossless.dll at runtime.

@@ -655,9 +655,200 @@ static const char *md_zh(const char *text) {
         {"4K in 3 steps: Render 1080P, Output 4K, then\nRender back to 1440P. About 15 s.", "切换 4K 分三步：渲染 1080P，输出 4K，\n再恢复 1440P 渲染，约 15 秒。"},
         {"The render step for 4K did not come. Output stays\n1440P; pick 4K again to retry.", "4K 切换未收到渲染步骤，保持 1440P 输出。\n再次选择 4K 重试。"},
         {"Stopped this session: Output 4K took its memory.\nStill ON: it runs again at the next launch.", "本次已停止插帧，4K 输出占用其显存。\n仍为开启状态，下次启动恢复插帧。"},
+        {"Lighter shadows", "轻量阴影"},
+        {"Preset controls", "预设控制"},
+        {"Delete preset", "删除预设"},
+        {"CUSTOM XML PATCHES", "自定义 XML 补丁"},
+        {"No XML patches", "没有 XML 补丁"},
+        {"AUTO LAUNCH", "自动加载"},
+        {"NO TABLES", "缺少数据"},
+        {"NO LENS FILE", "缺少镜头文件"},
+        {"NONE, ROUND BOKEH", "无镜头，圆形散景"},
+        {"SERIES S LOW", "Series S 低画质"},
+        {"not known yet", "尚未读取"},
+        {"its range", "允许范围"},
+        {"native AA", "原生抗锯齿"},
+        {"no upscaling", "关闭超分"},
+        {"Game: ?", "原版：未知"},
+        {"Applies at the next launch.", "下次启动生效。"},
+        {"Applies at the next launch. Not proven on this console.", "下次启动生效，本主机尚未验证。"},
+        {"Next launch here; at once in the game’s Graphics tab.", "此处下次启动生效，游戏图形菜单中即时生效。"},
+        {"MEDIUM is the cheapest (1280); LOW is 1536.", "中等最省性能 (1280)，低为 1536。"},
+        {"Kept: the game’s own value is already lower.", "保留：游戏原值已经更低。"},
+        {"The game changed it back; again at the next launch.", "游戏已恢复原值，下次启动重新应用。"},
+        {"The game’s own value is already the lowest.", "游戏原值已经最低。"},
+        {"Not offered yet: not measured on a PS5.", "暂不可用，尚未在 PS5 测试。"},
+        {"/data/viceFx/ps5-fg-patch-lightgfx-off lets this row work.", "创建 ps5-fg-patch-lightgfx-off 可解锁此项。"},
+        {"Lower only. From the next launch.", "仅允许降低，下次启动生效。"},
+        {"A higher number is a smaller lens flare buffer.", "数值越高，镜头光斑缓冲越小。"},
+        {"Untested: no reader of this setting found in the PS5 game.", "未测试：PS5 游戏未找到读取此设置的位置。"},
+        {"The game’s own value is already the cheapest.", "游戏原值已为最省性能的档位。"},
+        {"Kept: the game’s own value is already cheaper.", "保留：游戏原值更加节省性能。"},
+        {"The full list starts at the next launch.", "下次启动开放完整列表。"},
+        {"Motion blur is OFF (its patch): this row does nothing.", "动态模糊补丁已关闭模糊，此项不生效。"},
+        {"Lens flares are OFF (their patch): this row does nothing.", "镜头光斑补丁已关闭光斑，此项不生效。"},
+        {"A Pro keeps the game’s values (patch-seriess-pro).", "PS5 Pro 默认保留游戏原值。"},
+        {"Not installed at this launch: see ps5-fg-loader.txt", "本次启动未加载，查看 ps5-fg-loader.txt。"},
+        {"ON from the next launch.", "下次启动开始生效。"},
+        {"OFF (/data/viceFx/ps5-fg-patch-seriess-off).\nRemove that file to use this page (next launch).", "画质控制已关闭。\n删除 ps5-fg-patch-seriess-off 文件后重启游戏。"},
+        {"Turn Game graphics ON and start the game again:\nthe game’s values are read as it starts.", "开启游戏画质并重启游戏。\n启动时读取游戏原值。"},
+        {"The game’s start-up did not pass the hook this launch:\nnothing read, nothing changed (ps5-gfxset.txt).", "本次游戏启动未经过画质钩子，未读取或更改参数。\n详见 ps5-gfxset.txt。"},
+        {"OFF: the game keeps its own values. ON: they are read\nas it starts; the four pages below lower them. Next launch.", "关闭：游戏保留原值。开启：启动时读取原值。\n通过下方四类设置降低画质，下次启动生效。"},
+        {"OFF: the game keeps its own values. ON: they are read\nas it starts; the pages below lower them. Next launch.", "关闭：游戏保留原值。开启：启动时读取原值。\n通过下方设置降低画质，下次启动生效。"},
+        {"ON from the next launch: the game’s values are read\nas it starts; the four pages below lower them.", "下次启动时读取游戏原值。\n下方四类设置可降低画质。"},
+        {"ON from the next launch: the game’s values are read\nas it starts; the pages below lower them.", "下次启动时读取游戏原值。\n下方设置可降低画质。"},
+        {"ON: the game’s values were read as it started (Game: on\neach row). Choices: /data/viceFx/ps5-fg-game-graphics.txt.", "开启：已读取游戏启动时的原值。\n自定义设置保存在 ps5-fg-game-graphics.txt。"},
+        {"GAME: the game’s own PS5 values. SERIES X / S: its Xbox\nvalues where this console’s are higher. Next launch.", "游戏：PS5 原生画质。Series X / S：使用 Xbox 画质。\n在主机原值更高时降低，下次启动生效。"},
+        {"The game’s own Xbox Series X values: 10 rows lower,\n2 raised (with the fuse). Applies at the next launch.", "使用 Xbox Series X 原生画质，降低 10 项，\n受保护地提高 2 项，下次启动生效。"},
+        {"The game’s own Xbox Series S values wherever this\nconsole’s are higher. Applies at the next launch.", "使用 Xbox Series S 原生画质，降低高于其原值的项。\n下次启动生效。"},
+        {"One step under Series S: shorter draw distance, simpler\nshadows and effects. Applies at the next launch.", "比 Series S 更低：缩短绘制距离，简化阴影和特效。\n下次启动生效。"},
+        {"Not tested with frame generation yet (hub: SHOW).", "尚未与插帧共同测试，可在上一级菜单显示。"},
+        {"Not applied while the hub's Untested entries is HIDE.", "未测试项目隐藏时不应用。"},
+        {"Held: the game did not start with it. Pick to retry.", "尚未在游戏启动时应用，选择后重试。"},
+        {"Game graphics settings are skipped while this is on.", "启用时跳过游戏画质设置。"},
+        {"On at the next launch; Game graphics then skipped.", "下次启动生效，届时跳过画质设置。"},
+        {"Field of view goes to 100 % (the same game code).", "使用相同游戏代码，视野恢复至 100 %。"},
+        {"As the game ships. A value applies at the next launch.", "游戏原版效果，选择后下次启动生效。"},
+        {"Switched off: gone at the next launch.", "已关闭，下次启动移除。"},
+        {"Switched on: applies at the next launch.", "已开启，下次启动生效。"},
+        {"Off. ON applies it at the next launch.", "关闭，开启后下次启动生效。"},
+        {"Applied at this launch.", "已在本次启动应用。"},
+        {"No room beside frame generation's code.", "与插帧代码共用的空间不足。"},
+        {"Below the output: more fps, a softer picture.", "低于输出分辨率，帧率更高但画面更柔和。"},
+        {"A real lens as measured: corners, tint, bend. Cross: OFF.", "真实镜头实测数据：暗角、色调与畸变，叉键关闭。"},
+        {"Left / Right: every lens, from that one.", "左右键从当前镜头开始逐个切换。"},
+        {"Left / Right: every measured lens, round.", "左右键选择所有实测镜头，圆形散景。"},
+        {"Left / Right: the films one by one, from that one.", "左右键从当前胶片开始顺序切换。"},
+        {"OFF. Cross: the list’s first lens.", "关闭，叉键选择列表中的首个镜头。"},
+        {"None, round bokeh. Cross: the list’s first lens.", "无镜头，圆形散景，叉键选择首个镜头。"},
+        {"The shipped defaults: nothing set yet. AUTO is the", "出厂默认，尚未设置。自动预设即为"},
+        {"recommended setup for this console and screen.", "该主机和显示器的推荐设置。"},
+        {"Your own mix. Left / right picks a preset (presets", "当前为自定义组合，左右键选择预设。"},
+        {"leave the overlay, skip intro and XML patches alone).", "预设不会改变监控、跳过开场和 XML 补丁。"},
+        {"The best picture: MOTION, sharper:", "最佳画质：MOTION 插帧及更高锐化："},
+        {"The best picture: MOTION, sharpened:", "最佳画质：MOTION 插帧及锐化："},
+        {"The most GPU headroom: FSR3, no sharpening:", "最大 GPU 余量：FSR3 插帧，不锐化："},
+        {"Is /data writable?", "请检查 /data 是否可写。"},
+        {"NO READINGS", "暂无读数"},
+        {"No own choices in /data/viceFx/ps5-fg-game-graphics.txt.", "没有自定义画质选项。"},
+        {"Pick values on the pages above.", "请在上方各类页面选择设置。"},
     };
     for (const auto &entry : translations)
         if (md_zh_equal(text, entry.en))
             return entry.zh;
+    return text;
+}
+
+// Translate display-only strings assembled from runtime values. Capture values
+// in order and preserve file names, units, custom preset names and unknown data.
+static const char *md_zh_dynamic(const char *text, char *out, size_t cap)
+{
+    const char *fixed = md_zh(text);
+    if (fixed != text)
+        return fixed;
+    static const struct { const char *en; const char *zh; } patterns[] = {
+        {"Game: {}. Now: {}.{}", "原版：{}，当前：{}。{}"},
+        {"Game: {}.{}", "原版：{}。{}"},
+        {"Held at {} by Lighter shadows.", "轻量阴影已锁定为{}。"},
+        {"The game’s value {} is outside {}: left alone.", "游戏原值 {} 超出 {}，保留原值。"},
+        {"Own choices here: {} of {} rows.", "已自定义：{} / {} 项。"},
+        {"Written at this launch: {} of {} rows.", "本次应用：{} / {} 项。"},
+        {"Skipped while VI-Patch's {} is on.", "VI-Patch 的 {} 启用时跳过。"},
+        {"No room: switch off {} first.", "空间不足，请先关闭 {}。"},
+        {"Cannot be used: {}", "不可用：{}"},
+        {"Not applied at this launch: {}", "本次未应用：{}"},
+        {"Switched off (it was not applied: {})", "已关闭（未应用：{}）"},
+        {"No room with VI-Patch's {}: it goes OFF.", "与 VI-Patch 的 {} 空间冲突，已关闭。"},
+        {"No room with VI-Patch's picks: {} of them go OFF.", "空间不足，关闭 {} 项 VI-Patch 补丁。"},
+        {"VI-Patch's \"{}\" is built into this mod.", "此插件已内置 VI-Patch 的 \"{}\"。"},
+        {"New in this file (not known to this menu): \"{}\"", "文件中的新项目：\"{}\""},
+        {"From {}.", "来源：{}。"},
+        {"Recommended for this {} and {}:", "为当前 {} 和 {} 推荐："},
+        {"Yours, from /data/viceFx/ps5-fg-presets/{}:", "自定义预设：{}"},
+        {"Sets {}", "设置 {}"},
+        {"Now: {}x{}, {}.{}", "当前：{}x{}，{}。{}"},
+        {"Now: {}x{} → {}x{}.{}", "当前：{}x{} 至 {}x{}。{}"},
+        {"Locked: launched at {}x{}, no upscale step.", "锁定：启动分辨率 {}x{}，无超分阶段。"},
+        {"Locked: no FSR4 chain for {}x{} → {}x{}.", "锁定：不支持 {}x{} 至 {}x{} 的 FSR4 超分。"},
+        {"No chain for {}x{} → {}x{}: GAME TAA shows.", "不支持 {}x{} 至 {}x{}，使用游戏 TAA。"},
+        {"Could not write {}.", "无法写入 {}。"},
+        {"Saved as /data/viceFx/ps5-fg-presets/{}: the", "已保存预设：{}"},
+        {"Preset row has it as {}.", "预设名称为 {}。"},
+        {"MY PRESET {}", "我的预设 {}"},
+        {"OFF. Cross: back to {}", "关闭，叉键恢复 {}"},
+        {"Lens {}: {}", "镜头 {}：{}"},
+        {"{} of {}: {}", "{} / {}：{}"},
+        {"{} of {}", "{} / {}"},
+        {"{} ON", "{} 项开启"}
+    };
+    for (const auto &pattern : patterns)
+    {
+        char values[6][256] = {};
+        unsigned count = 0;
+        const char *source = text;
+        const char *part = pattern.en;
+        bool matched = true;
+        while (const char *slot = strstr(part, "{}"))
+        {
+            const size_t prefix = (size_t)(slot - part);
+            if (strncmp(source, part, prefix) != 0 || count == 6)
+            {
+                matched = false;
+                break;
+            }
+            source += prefix;
+            part = slot + 2;
+            const char *next = strstr(part, "{}");
+            const size_t delimiter_size = next ? (size_t)(next - part) : strlen(part);
+            char delimiter[128];
+            if (delimiter_size >= sizeof(delimiter) || (next && !delimiter_size))
+            {
+                matched = false;
+                break;
+            }
+            memcpy(delimiter, part, delimiter_size);
+            delimiter[delimiter_size] = 0;
+            const char *end = delimiter_size ? strstr(source, delimiter) : source + strlen(source);
+            if (!end || (size_t)(end - source) >= sizeof(values[0]))
+            {
+                matched = false;
+                break;
+            }
+            memcpy(values[count], source, (size_t)(end - source));
+            values[count++][end - source] = 0;
+            source = end;
+        }
+        if (!matched || strcmp(source, part) != 0)
+            continue;
+        size_t used = 0;
+        unsigned index = 0;
+        part = pattern.zh;
+        while (*part)
+        {
+            if (part[0] == '{' && part[1] == '}')
+            {
+                if (index >= count)
+                    break;
+                const char *value = md_zh(values[index++]);
+                const size_t n = strlen(value);
+                if (used + n >= cap)
+                    break;
+                memcpy(out + used, value, n);
+                used += n;
+                part += 2;
+            }
+            else
+            {
+                if (used + 1 >= cap)
+                    break;
+                out[used++] = *part++;
+            }
+        }
+        if (!*part && index == count && used < cap)
+        {
+            out[used] = 0;
+            return out;
+        }
+    }
     return text;
 }

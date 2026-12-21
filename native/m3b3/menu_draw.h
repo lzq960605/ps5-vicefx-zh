@@ -2240,8 +2240,8 @@ static void md_render(uint16_t *cv, const md_view &v)
         const int lf = sel ? MF_ROWB : MF_ROW;
         const md_rgb lc = it.greyed ? md_rgb{120, 126, 150} : sel ? MD_WHITE : md_rgb{226, 230, 242};
         const float rx_end = MD_W - L + 6, lx = L + 82;
-        char cut[128], caps[128];
-        const char *const label = md_caps(md_zh(it.label), caps, sizeof(caps));
+        char cut[128], caps[128], localized_label[256];
+        const char *const label = md_caps(md_zh_dynamic(it.label, localized_label, sizeof(localized_label)), caps, sizeof(caps));
         if (!it.nvals)
         {
             const bool chev = !it.info && strcmp(it.icon, "←") != 0; /* "Back" and information rows have none */
@@ -2258,7 +2258,8 @@ static void md_render(uint16_t *cv, const md_view &v)
         const char *s = it.vals[vi] ? it.vals[vi] : "";
         const bool on = !shown_only && !it.greyed && !md_pill_off(s);
         const md_rgb col = on ? MD_CYAN : md_rgb{138, 144, 168};
-        s = md_zh(s);
+        char localized_value[256];
+        s = md_zh_dynamic(s, localized_value, sizeof(localized_value));
         const float tw = md_text_w(MF_PILL, s, 2.f);
         float pw = (float)(int)(tw + 70.f + (sel ? 36.f : 0.f));
         if (pw < 150.f)
@@ -2298,12 +2299,12 @@ static void md_render(uint16_t *cv, const md_view &v)
             const char *end = h;
             while (*end && *end != '\n')
                 end++;
-            char text[512], clipped[512];
+            char text[512], clipped[512], localized[512];
             const size_t n = (size_t)(end - h);
             const size_t copy = n < sizeof(text) - 1 ? n : sizeof(text) - 1;
             memcpy(text, h, copy);
             text[copy] = 0;
-            const char *translated = md_zh(text);
+            const char *translated = md_zh_dynamic(text, localized, sizeof(localized));
             md_text(cv, MF_HELP, L, y, md_fit(MF_HELP, translated, MD_W - 2 * L, clipped, sizeof(clipped)),
                     md_rgb{154, 163, 192}, 0.f);
             h = *end == '\n' ? end + 1 : end;

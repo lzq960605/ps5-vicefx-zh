@@ -18,6 +18,8 @@
 #include <string.h>
 
 #include "menu_font.h"
+#include "menu_zh.h"
+#include "menu_font_zh.h"
 /* F4z2 part B: the Series S rows (seriess_rows.h) and the own-choices file's reader / writer, shared with the payload.
  * The same path as gfxset.inc's "../one/seriess_build.h" (one copy of the rows in a build); a flat copy beside this
  * file is the fallback */
@@ -1796,6 +1798,10 @@ static uint32_t md_utf8(const char *&s)
 }
 static const mf_glyph *md_glyph(int font, uint32_t cp)
 {
+    if (cp >= 0x4e00 && cp <= 0x9fff)
+        for (const auto &entry : g_mf_zh_glyphs)
+            if (entry.font == font && entry.glyph.cp == cp)
+                return &entry.glyph;
     const mf_font &f = g_mf_fonts[font];
     for (uint32_t i = f.first; i < (uint32_t)f.first + f.count; i++)
         if (g_mf_glyphs[i].cp == cp)
@@ -1869,7 +1875,7 @@ static void md_glyph_blit(uint16_t *cv, const mf_glyph *g, int ox, int oy, md_rg
             if (x < 0 || x >= g_md_cw)
                 continue;
             const uint32_t n = (uint32_t)(j * g->w + i);
-            const uint32_t v = (g_mf_bits[g->off + (n >> 1)] >> ((n & 1u) * 4u)) & 15u;
+            const uint32_t v = ((g->cp >= 0x4e00 && g->cp <= 0x9fff ? g_mf_zh_bits : g_mf_bits)[g->off + (n >> 1)] >> ((n & 1u) * 4u)) & 15u;
             if (v)
                 md_over(md_px(cv, x, y), kk, (float)v * (g_md_text_a / 15.f));
         }
@@ -2212,7 +2218,7 @@ static void md_render(uint16_t *cv, const md_view &v)
         const md_rgb lc = it.greyed ? md_rgb{120, 126, 150} : sel ? MD_WHITE : md_rgb{226, 230, 242};
         const float rx_end = MD_W - L + 6, lx = L + 82;
         char cut[128], caps[128];
-        const char *const label = md_caps(it.label, caps, sizeof(caps));
+        const char *const label = md_caps(md_zh(it.label), caps, sizeof(caps));
         if (!it.nvals)
         {
             const bool chev = !it.info && strcmp(it.icon, "←") != 0; /* "Back" and information rows have none */
@@ -2229,6 +2235,7 @@ static void md_render(uint16_t *cv, const md_view &v)
         const char *s = it.vals[vi] ? it.vals[vi] : "";
         const bool on = !shown_only && !it.greyed && !md_pill_off(s);
         const md_rgb col = on ? MD_CYAN : md_rgb{138, 144, 168};
+        s = md_zh(s);
         const float tw = md_text_w(MF_PILL, s, 2.f);
         float pw = (float)(int)(tw + 70.f + (sel ? 36.f : 0.f));
         if (pw < 150.f)

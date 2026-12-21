@@ -6,7 +6,7 @@ root = Path(__file__).resolve().parent
 chars = sorted({c for c in (root / 'menu_zh.h').read_text(encoding='utf-8') if '\u4e00' <= c <= '\u9fff'})
 bits = bytearray()
 rows = []
-for face, size, weight in [('MF_ROW',42,400),('MF_ROWB',42,700),('MF_PILL',30,700)]:
+for face, size, weight in [('MF_ROW',42,400),('MF_ROWB',42,700),('MF_PILL',30,700),('MF_HELP',27,400),('MF_FOOT',24,700)]:
     font = ImageFont.truetype(sys.argv[1], size)
     font.set_variation_by_axes([weight])
     for ch in chars:
